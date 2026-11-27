@@ -92,7 +92,7 @@ const AboutPageContent: React.FC = () => {
   const galleryThumbs = useMemo(() => {
     // API bazi kurulumlarda images'i JSON string olarak donebiliyor
     // (LONGTEXT kolon). Dizi olmayan degerde .filter patlamasin.
-    const raw = page?.images;
+    const raw: unknown = page?.images;
     let images: string[] = [];
     if (Array.isArray(raw)) {
       images = raw as string[];

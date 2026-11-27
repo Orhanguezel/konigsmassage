@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import Link from 'next/link';
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath } from '@/integrations/shared';
 import { safeStr, isValidUiText } from '@/integrations/shared';
@@ -66,7 +67,7 @@ export default function AppointmentHomeCta({ locale: explicitLocale }: { locale?
 
         <div className="flex gap-4 justify-center flex-wrap mb-12">
           <Link href={appointmentHref} className="btn-premium">
-            <span>{ui('ui_appointment_home_cta_btn', fb.cta)}</span>
+            <span>{appointmentCopy(locale).request}</span>
           </Link>
           <a href="mailto:info@energetische-massage-bonn.de" className="btn-outline-premium">
             {fb.email}

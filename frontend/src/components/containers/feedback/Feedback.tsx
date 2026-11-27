@@ -45,23 +45,23 @@ const Feedback: React.FC<{ locale?: string }> = ({ locale: explicitLocale }) => 
   }, [data]);
 
   const t = useMemo(() => ({
-    title: safeStr(ui('ui_feedback_title')) || 'Kundenstimmen',
-    paragraph: safeStr(ui('ui_feedback_paragraph')),
-    writeBtn: safeStr(ui('ui_feedback_write_button')) || 'Bewertung schreiben',
-    modalTitle: safeStr(ui('ui_feedback_modal_title')),
-    close: safeStr(ui('ui_common_close')) || 'Close',
-    submit: safeStr(ui('ui_feedback_submit')) || 'Submit',
-    sending: safeStr(ui('ui_feedback_sending')) || 'Sending...',
-    fName: safeStr(ui('ui_feedback_field_name')) || 'Name',
-    fEmail: safeStr(ui('ui_feedback_field_email')) || 'Email',
-    fRating: safeStr(ui('ui_feedback_field_rating')) || 'Rating',
-    fComment: safeStr(ui('ui_feedback_field_comment')) || 'Comment',
-    errName: safeStr(ui('ui_feedback_error_name')) || 'Name required',
-    errEmail: safeStr(ui('ui_feedback_error_email')) || 'Invalid email',
-    errComment: safeStr(ui('ui_feedback_error_comment')) || 'Comment required',
-    errGeneric: safeStr(ui('ui_feedback_error_generic')) || 'Error occurred',
-    okMsg: safeStr(ui('ui_feedback_success')) || 'Review submitted successfully!',
-  }), [ui]);
+    title: safeStr(ui('ui_feedback_title', locale === 'de' ? 'Was unsere Kunden sagen' : locale === 'tr' ? 'Müşterilerimizin deneyimleri' : 'What customers say')) || 'Kundenstimmen',
+    paragraph: safeStr(ui('ui_feedback_paragraph', '')),
+    writeBtn: safeStr(ui('ui_feedback_write_button', locale === 'de' ? 'Bewertung schreiben' : locale === 'tr' ? 'Yorum yazın' : 'Write a review')) || 'Bewertung schreiben',
+    modalTitle: safeStr(ui('ui_feedback_modal_title', '')),
+    close: safeStr(ui('ui_common_close', '')) || 'Close',
+    submit: safeStr(ui('ui_feedback_submit', '')) || 'Submit',
+    sending: safeStr(ui('ui_feedback_sending', '')) || 'Sending...',
+    fName: safeStr(ui('ui_feedback_field_name', '')) || 'Name',
+    fEmail: safeStr(ui('ui_feedback_field_email', '')) || 'Email',
+    fRating: safeStr(ui('ui_feedback_field_rating', '')) || 'Rating',
+    fComment: safeStr(ui('ui_feedback_field_comment', '')) || 'Comment',
+    errName: safeStr(ui('ui_feedback_error_name', '')) || 'Name required',
+    errEmail: safeStr(ui('ui_feedback_error_email', '')) || 'Invalid email',
+    errComment: safeStr(ui('ui_feedback_error_comment', '')) || 'Comment required',
+    errGeneric: safeStr(ui('ui_feedback_error_generic', '')) || 'Error occurred',
+    okMsg: safeStr(ui('ui_feedback_success', '')) || 'Review submitted successfully!',
+  }), [ui, locale]);
 
   const closeModal = useCallback(() => setIsModalOpen(false), []);
 

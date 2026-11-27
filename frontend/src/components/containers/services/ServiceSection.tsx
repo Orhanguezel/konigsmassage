@@ -4,13 +4,14 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useListServicesPublicQuery } from '@/integrations/rtk/hooks';
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath, safeStr, SERVICE_FALLBACK_IMG, toCdnSrc, isValidImageSrc, excerpt } from '@/integrations/shared';
 
 const FEATURES: Record<string, string[]> = {
-  de: ['Ganzkörperbehandlung', 'Energetische Ausrichtung', 'Hausbesuch', 'Mindestens 120 Min.', 'Achtsame Berührung', 'Individuell angepasst'],
-  en: ['Full body treatment', 'Energetic alignment', 'Home visit', 'At least 120 min.', 'Mindful touch', 'Individually adapted'],
-  tr: ['Tüm vücut uygulaması', 'Enerjetik hizalama', 'Ev ziyareti', 'En az 120 dk.', 'Bilinçli dokunuş', 'Bireysel uyarlama'],
+  de: ['Ganzkörperbehandlung', 'Energetische Ausrichtung', 'Hausbesuch', appointmentCopy('de').duration, 'Achtsame Berührung', 'Individuell angepasst'],
+  en: ['Full body treatment', 'Energetic alignment', 'Home visit', appointmentCopy('en').duration, 'Mindful touch', 'Individually adapted'],
+  tr: ['Tüm vücut uygulaması', 'Enerjetik hizalama', 'Ev ziyareti', appointmentCopy('tr').duration, 'Bilinçli dokunuş', 'Bireysel uyarlama'],
 };
 
 const ServiceSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale }) => {
@@ -19,7 +20,7 @@ const ServiceSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale 
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
 
-  const { data, isLoading } = useListServicesPublicQuery({
+  const { currentData: data, isLoading } = useListServicesPublicQuery({
     locale, limit: 1, order: 'display_order.asc',
   } as any, { skip: !mounted });
 
@@ -44,14 +45,16 @@ const ServiceSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale 
     : localizePath(locale, '/services');
 
   const features = FEATURES[locale || 'de'] || FEATURES.de;
+  const serviceLabel = locale === 'de' ? 'Leistungen' : locale === 'tr' ? 'Hizmetler' : 'Services';
+  const serviceTitle = locale === 'de' ? 'Energetische Entspannungsmassage' : locale === 'tr' ? 'Enerjetik rahatlama masajı' : 'Energetic Relaxation Massage';
 
   return (
     <section className="bg-bg-secondary py-28 lg:py-36" style={{ padding: '7rem 4%' }}>
       {/* Header */}
       <div className="text-center max-w-[600px] mx-auto mb-16 reveal">
-        <span className="section-label">{ui('ui_services_sublabel', 'Leistungen')}</span>
+        <span className="section-label">{ui('ui_services_sublabel', serviceLabel)}</span>
         <h2 className="font-serif text-[clamp(2rem,4vw,3.4rem)] font-light leading-[1.2] mb-5">
-          {ui('ui_services_title', 'Energetische Entspannungsmassage')}
+          {ui('ui_services_title', serviceTitle)}
         </h2>
         <p className="text-text-secondary font-light leading-[1.8] text-base max-w-[560px] mx-auto">
           {service?.summary || ui('ui_services_desc',
@@ -96,7 +99,7 @@ const ServiceSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale 
               <div className="p-10 lg:p-14 flex flex-col justify-center">
                 <span className="text-[0.7rem] tracking-[0.25em] uppercase text-brand-primary mb-4 flex items-center gap-3">
                   <span className="w-[40px] h-px bg-brand-primary" />
-                  {ui('ui_services_sublabel', 'Leistungen')}
+                  {ui('ui_services_sublabel', serviceLabel)}
                 </span>
 
                 <h3 className="font-serif text-[clamp(1.8rem,3vw,2.8rem)] font-light leading-[1.2] mb-6">
@@ -112,7 +115,7 @@ const ServiceSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale 
                   {features.map((f, i) => (
                     <div key={i} className="flex items-center gap-2.5 text-text-secondary text-sm font-light">
                       <span className="w-1.5 h-1.5 rounded-full bg-brand-primary flex-shrink-0" />
-                      {ui(`ui_services_feature_${i + 1}`, f)}
+                      {i === 3 ? f : ui(`ui_services_feature_${i + 1}`, f)}
                     </div>
                   ))}
                 </div>

@@ -431,11 +431,12 @@ export default function SupportBotWidget() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
+        className="site-chat-widget"
         aria-label="Support chat"
         style={{
           position: "fixed",
           left: isMobile ? 12 : 22,
-          bottom: isMobile ? 12 : 22,
+          bottom: isMobile ? "calc(var(--site-bottom-offset, 0px) + 12px)" : "calc(var(--site-bottom-offset, 0px) + 22px)",
           width: btnSize,
           height: btnSize,
           borderRadius: isAdmin ? 14 : "50%",
@@ -471,14 +472,14 @@ export default function SupportBotWidget() {
 
       {/* ─── Chat Panel ──────────────────────────────────── */}
       {open && (
-        <div
+        <div className="site-chat-widget"
           style={{
             position: "fixed",
             left: isMobile ? 8 : 22,
             right: isMobile ? 8 : "auto",
-            bottom: isMobile ? "calc(env(safe-area-inset-bottom, 0px) + 76px)" : 94,
+            bottom: isMobile ? "calc(var(--site-bottom-offset, 0px) + env(safe-area-inset-bottom, 0px) + 76px)" : "calc(var(--site-bottom-offset, 0px) + 94px)",
             width: isMobile ? "auto" : isAdmin ? "min(460px, calc(100vw - 24px))" : "min(380px, calc(100vw - 24px))",
-            height: isMobile ? "min(560px, calc(100dvh - 140px))" : isAdmin ? 620 : 520,
+            height: isMobile ? "min(560px, calc(100dvh - var(--site-bottom-offset, 0px) - 140px))" : isAdmin ? 620 : 520,
             borderRadius: isMobile ? 14 : 16,
             background: C.white,
             zIndex: 9999,

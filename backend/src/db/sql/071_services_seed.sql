@@ -75,7 +75,7 @@ VALUES
   '- Achtsamkeit in klaren Grenzen\n\n'
   'Ein Raum fuer Entspannung, nicht fuer Erwartungen.\n\n'
   '## Dauer & Terminvereinbarung\n\n'
-  'Da jede Seele wundervoll und einzigartig ist, braucht auch jeder Koerper unterschiedliche Zeiten fuer das Ankommen und die Entspannung. Bitte planen Sie mindestens zwei Stunden ein. Termin nach Vereinbarung.',
+  'Eine Sitzung dauert 120 Minuten. Anastasia König kommt für die Massage zu Ihnen nach Hause in Bonn und Umgebung. Bitte fragen Sie vorab einen Termin an.',
   'Energetische Entspannungsmassage in ruhiger Atmosphaere',
   'Energetische Entspannungsmassage | Energetische Massage Bonn',
   'Energetische Entspannungsmassage in Bonn. Achtsame Beruehrung, tiefe Entspannung, klare Grenzen und individuelle Zeit zum Ankommen.',
@@ -118,7 +118,7 @@ VALUES
   '- Net sinirlarda farkindalik\n\n'
   'Rahatlama icin bir alan, beklentiler icin degil.\n\n'
   '## Sure & Randevu\n\n'
-  'Her ruh essiz oldugu icin, her beden de varmak ve rahatlamak icin farkli zamanlara ihtiyac duyar. Lutfen en az iki saat ayirin. Randevu ile.',
+  'Seans 120 dakika sürer. Anastasia König Bonn ve çevresinde masaj için evinize gelir. Lütfen önceden randevu talep edin.',
   'Sakin atmosferde enerjetik rahatlama masaji',
   'Enerjetik Rahatlama Masaji | Energetische Massage Bonn',
   'Bonn''da enerjetik rahatlama masaji. Bilingli dokunma, derin rahatlama, net sinirlar ve varmak icin bireysel zaman.',
@@ -161,7 +161,7 @@ VALUES
   '- Mindfulness within clear boundaries\n\n'
   'A space for relaxation, not for expectations.\n\n'
   '## Duration & Appointment\n\n'
-  'Since every soul is wonderful and unique, every body also needs different times for arriving and relaxing. Please allow at least two hours. By appointment.',
+  'A session lasts 120 minutes. Anastasia König visits you at home in Bonn and the surrounding area. Please request an appointment in advance.',
   'Energetic relaxation massage in calm atmosphere',
   'Energetic Relaxation Massage | Energetische Massage Bonn',
   'Energetic relaxation massage in Bonn. Mindful touch, deep relaxation, clear boundaries and individual time to arrive.',

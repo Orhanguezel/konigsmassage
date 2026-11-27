@@ -1,14 +1,25 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
 import BlogDetails from '@/components/containers/blog/BlogDetails';
 import Banner from '@/layout/banner/Breadcrum';
-import { safeStr, titleFromSlug, excerpt } from '@/integrations/shared';
+import { safeStr, titleFromSlug, localizePath, excerpt } from '@/integrations/shared';
 import { normPath, absUrlJoin } from '@/integrations/shared';
-import { buildMetadataFromSeo, fetchSeoObject, fetchCustomPagePublicBySlug } from '@/seo/server';
+import { buildMetadataFromSeo, fetchSeoObject, fetchCustomPagePublicBySlug, fetchLocalizedContentPaths, findTranslatedContentPath } from '@/seo/server';
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
+
+async function resolveContent(slug: string, locale: string) {
+  const page = await fetchCustomPagePublicBySlug(slug, locale);
+  if (!page?.is_published || page.module_key !== 'blog') {
+    const path = await findTranslatedContentPath('custom-pages', slug, locale);
+    if (path && path !== `/blog/${slug}`) permanentRedirect(localizePath(locale, path));
+    notFound();
+  }
+  return page;
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const p = (await params) as { locale: string; slug: string };
@@ -19,10 +30,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const [seo, page] = await Promise.all([
     fetchSeoObject(locale),
-    slug ? fetchCustomPagePublicBySlug({ slug, locale }) : Promise.resolve(null),
+    resolveContent(slug, locale),
   ]);
 
-  const base = await buildMetadataFromSeo(seo, { locale, pathname });
+  const localizedPaths = await fetchLocalizedContentPaths('custom-pages', page.id, locale, pathname);
+  const base = await buildMetadataFromSeo(seo, { locale, pathname, localizedPaths });
 
   const pageTitle =
     safeStr(page?.meta_title) || safeStr(page?.title) || titleFromSlug(slug, 'Blog Detail');
@@ -63,10 +75,13 @@ export default async function BlogDetailsPage({ params }: PageProps) {
   const p = (await params) as { locale: string; slug: string };
   const slug = safeStr(p?.slug);
 
+  const locale = safeStr(p?.locale) || 'de';
+  const page = await resolveContent(slug, locale);
+
   return (
     <>
-      <Banner title={titleFromSlug(slug, 'Blog Detail')} />
-      <BlogDetails />
+      <Banner title={safeStr(page.title) || titleFromSlug(slug, 'Blog')} />
+      <BlogDetails initialPost={page} />
     </>
   );
 }

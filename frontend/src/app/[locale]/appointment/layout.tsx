@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type React from 'react';
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 
 import { normPath, absUrlJoin } from '@/integrations/shared';
 import { buildMetadataFromSeo, fetchSeoObject, fetchUiSectionObject, readUiText } from '@/seo/server';
@@ -18,12 +19,9 @@ export async function generateMetadata({
 
   const base = await buildMetadataFromSeo(seo, { locale, pathname: normPath('/appointment') });
 
-  const pageTitle =
-    readUiText(ui, 'ui_appointment_meta_title') ||
-    readUiText(ui, 'ui_appointment_page_title', 'Appointment');
-  const pageDescription =
-    readUiText(ui, 'ui_appointment_meta_description') ||
-    readUiText(ui, 'ui_appointment_page_lead', '');
+  const appointment = appointmentCopy(locale);
+  const pageTitle = appointment.request;
+  const pageDescription = `${appointment.location} · ${appointment.duration}. ${appointment.confirmation}`;
 
   const ogRaw = readUiText(ui, 'ui_appointment_og_image', '');
   const baseUrl = base.metadataBase?.toString() || '';

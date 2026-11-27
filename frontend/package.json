@@ -7,16 +7,16 @@
   },
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
-    "build:analyze": "ANALYZE=true next build --webpack",
+    "build": "node ../scripts/derleme-kilidi.mjs && next build --webpack",
+    "build:analyze": "node ../scripts/derleme-kilidi.mjs && ANALYZE=true next build --webpack",
     "start": "next start",
     "lint": "eslint \"src/**/*.{js,jsx,ts,tsx}\" --max-warnings=0",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "noEmit": "tsc -p tsconfig.json --noEmit",
-    "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui",
-    "lh:autorun": "lhci autorun --config=./lighthouserc.cjs",
-    "lh:collect": "lhci collect --config=./lighthouserc.cjs"
+    "typecheck": "node ../scripts/derleme-kilidi.mjs && tsc -p tsconfig.json --noEmit",
+    "noEmit": "node ../scripts/derleme-kilidi.mjs && tsc -p tsconfig.json --noEmit",
+    "test:e2e": "node ../scripts/derleme-kilidi.mjs && playwright test",
+    "test:e2e:ui": "node ../scripts/derleme-kilidi.mjs && playwright test --ui",
+    "lh:autorun": "node ../scripts/derleme-kilidi.mjs && lhci autorun --config=./lighthouserc.cjs",
+    "lh:collect": "node ../scripts/derleme-kilidi.mjs && lhci collect --config=./lighthouserc.cjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.4.0",
@@ -46,7 +46,7 @@
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^0.555.0",
-    "next": "^16.3.1",
+    "next": "16.3.1",
     "node-fetch": "2",
     "nprogress": "^0.2.0",
     "react": "^19.2.4",

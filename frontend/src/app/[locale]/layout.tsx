@@ -1,10 +1,7 @@
-import type { Metadata } from 'next';
-import { Suspense } from 'react';
 import { Cormorant_Garamond, Outfit } from 'next/font/google';
 
 import { Providers } from '../providers';
 import ClientLayout from '../ClientLayout';
-import { buildMetadataFromSeo, fetchSeoObject } from '@/seo/server';
 import JsonLd from '@/seo/JsonLd';
 import { graph, org, website, localBusiness } from '@/seo/jsonld';
 
@@ -24,16 +21,6 @@ const cormorant = Cormorant_Garamond({
   style: ['normal', 'italic'],
   fallback: ['Georgia', 'serif'],
 });
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  const seo = await fetchSeoObject(locale);
-  return await buildMetadataFromSeo(seo, { locale, pathname: '/' });
-}
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.energetische-massage-bonn.de';
 
@@ -90,11 +77,7 @@ export default async function RootLayout({
       <div className={`font-sans antialiased text-text-primary bg-bg-primary ${outfit.variable} ${cormorant.variable}`}>
         <JsonLd data={jsonLdData} id="site-graph" />
         <Providers>
-          <Suspense fallback={null}>
-            <ClientLayout locale={locale}>
-              {children}
-            </ClientLayout>
-          </Suspense>
+          <ClientLayout locale={locale}>{children}</ClientLayout>
         </Providers>
       </div>
   );

@@ -34,11 +34,8 @@ export default function ClientLayout({
      resetLayoutSeo();
   }, [pathname, searchParams]);
 
-  // Sync <html lang="..."> with current locale
   useEffect(() => {
-    if (locale) {
-      document.documentElement.lang = locale;
-    }
+    if (locale) document.documentElement.lang = locale;
   }, [locale]);
 
   // Global scroll reveal observer for all pages

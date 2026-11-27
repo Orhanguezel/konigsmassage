@@ -23,7 +23,7 @@ export default function LegalNoticePage() {
       <LayoutSeoBridge title={bannerTitle} noindex={false} />
       <Banner title={bannerTitle} />
 
-      <section className="container mx-auto py-16 px-4 bg-bg-primary">
+      <section className="py-8 lg:py-12 bg-bg-primary">
         <LegalNoticePageContent />
       </section>
     </>

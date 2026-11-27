@@ -25,20 +25,17 @@ function extractUrl(val: unknown): string {
 
 const SUPPORTED_LOCALES = ['de', 'en', 'tr'];
 
-/** Extract locale from the request URL pathname (e.g. /en/about → "en") */
 async function resolveHtmlLang(): Promise<string> {
-  const h = await headers();
-  const pathname = h.get('x-next-url') || h.get('x-invoke-path') || '';
-  const seg = pathname.split('/').filter(Boolean)[0] || '';
-  if (SUPPORTED_LOCALES.includes(seg)) return seg;
-  return 'de';
+  const locale = (await headers()).get('x-site-locale');
+  return locale && SUPPORTED_LOCALES.includes(locale) ? locale : 'de';
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const favicon = await fetchSetting('site_favicon', '*');
+  const [favicon, gscVerification] = await Promise.all([
+    fetchSetting('site_favicon', '*'),
+    fetchSetting('google_site_verification', '*'),
+  ]);
   const faviconUrl = extractUrl(favicon?.value) || '/favicon.svg';
-
-  const gscVerification = await fetchSetting('google_site_verification', '*');
   const gscCode = String(gscVerification?.value || '').trim();
 
   const metadata: Metadata = {
@@ -69,11 +66,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} data-theme="dark" suppressHydrationWarning>
       <head>
-        <meta name="description" content="Energetische Massage in Bonn von Anastasia König — achtsame Berührung, tiefe Entspannung und Körperwahrnehmung. Termine nach Vereinbarung. Jetzt buchen!" />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}" }} />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body suppressHydrationWarning>{children}</body>
     </html>

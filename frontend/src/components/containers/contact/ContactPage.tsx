@@ -107,6 +107,7 @@ export default function ContactPage() {
 
   const phones = useMemo(() => asArray(contactInfo?.phones), [contactInfo]);
   const primaryPhone = phones[0] || '';
+  const whatsapp = safeStr(contactInfo?.whatsappNumber).replace(/[^\d]/g, '').replace(/^00/, '');
   const emailTo = safeStr(contactInfo?.email);
   const address = safeStr(contactInfo?.address);
   const address2 = safeStr(contactInfo?.addressSecondary);
@@ -126,7 +127,7 @@ export default function ContactPage() {
   }, [mapRaw, t.mapTitle]);
 
   return (
-    <section className="bg-bg-primary py-20">
+    <section className="bg-bg-primary py-8 lg:py-14">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Sol: Bilgi + Harita */}
@@ -152,7 +153,7 @@ export default function ContactPage() {
                 {primaryPhone && (
                   <div>
                     <strong className="text-text-primary">{t.phone}:</strong>{' '}
-                    <a className="text-brand-primary hover:underline" href={`tel:${primaryPhone}`}>
+                    <a className="text-brand-primary hover:underline" href={`tel:${primaryPhone.replace(/[^+\d]/g, '')}`}>
                       {primaryPhone}
                     </a>
                   </div>
@@ -163,6 +164,15 @@ export default function ContactPage() {
                     <strong className="text-text-primary">{t.email}:</strong>{' '}
                     <a className="text-brand-primary hover:underline" href={buildMailto(emailTo)}>
                       {emailTo}
+                    </a>
+                  </div>
+                )}
+
+                {whatsapp && (
+                  <div>
+                    <strong className="text-text-primary">WhatsApp:</strong>{' '}
+                    <a className="text-brand-primary hover:underline" href={`https://wa.me/${whatsapp}`}>
+                      {locale === 'de' ? 'Nachricht schreiben' : locale === 'tr' ? 'Mesaj yaz' : 'Send a message'}
                     </a>
                   </div>
                 )}

@@ -5,18 +5,16 @@ import Link from 'next/link';
 import { useResolvedLocale, useUiSection } from '@/i18n';
 import { localizePath } from '@/integrations/shared';
 
-type Props = { title: string };
+type Props = { title: string; showHeading?: boolean };
 
-const Banner: React.FC<Props> = ({ title }) => {
+const Banner: React.FC<Props> = ({ title, showHeading = true }) => {
   const locale = useResolvedLocale();
   const { ui } = useUiSection('ui_banner', locale);
   const homeHref = localizePath(locale, '/');
 
   return (
     <section
-      data-header-overlay="true"
-      className="relative py-32 md:py-40 overflow-hidden"
-      style={{ background: 'var(--color-deep)' }}
+      className={`relative bg-bg-secondary overflow-hidden pt-24 md:pt-28 ${showHeading ? 'pb-8 md:pb-14' : 'pb-5'}`}
     >
       {/* Grain texture */}
       <div
@@ -32,21 +30,22 @@ const Banner: React.FC<Props> = ({ title }) => {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
           {/* Section label */}
-          <div className="section-label justify-center mb-6">
+          <div className="section-label justify-center text-center">
             <Link
               href={homeHref}
               className="text-text-muted hover:text-brand-primary transition-colors no-underline"
             >
-              {ui('ui_breadcrumb_home', 'Home')}
+              {ui('ui_breadcrumb_home', locale === 'de' ? 'Startseite' : locale === 'tr' ? 'Ana sayfa' : 'Home')}
             </Link>
             <span className="text-text-muted/50">/</span>
             <span className="text-brand-primary">{title}</span>
           </div>
 
-          {/* Title */}
-          <h1 className="font-serif text-[clamp(2.4rem,5vw,4rem)] font-light leading-[1.1] tracking-[-0.01em] text-sand-50">
-            {title}
-          </h1>
+          {showHeading && (
+            <h1 className="mt-3 font-serif text-[clamp(2.15rem,5vw,3.75rem)] font-light leading-[1.1] tracking-[-0.01em] text-text-primary">
+              {title}
+            </h1>
+          )}
         </div>
       </div>
 

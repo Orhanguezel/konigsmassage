@@ -63,6 +63,12 @@ const nextConfig = {
 
   async redirects() {
     return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.energetische-massage-bonn.de' }],
+        destination: 'https://energetische-massage-bonn.de/:path*',
+        permanent: true,
+      },
       // www → non-www (canonical: koenigsmassage.com)
       {
         source: '/:path*',

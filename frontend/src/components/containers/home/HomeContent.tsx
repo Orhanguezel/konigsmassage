@@ -15,7 +15,7 @@ type Props = { locale?: string };
 
 export default function HomeContent({ locale }: Props) {
   return (
-    <main className="flex flex-col w-full">
+    <div className="flex flex-col w-full">
       <Hero locale={locale} />
       <About locale={locale} />
       <Suspense fallback={null}>
@@ -30,6 +30,6 @@ export default function HomeContent({ locale }: Props) {
 
         <AppointmentHomeCta locale={locale} />
       </Suspense>
-    </main>
+    </div>
   );
 }

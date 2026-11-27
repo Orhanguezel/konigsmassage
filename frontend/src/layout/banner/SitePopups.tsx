@@ -243,9 +243,10 @@ function BottombarPopup({
 }) {
   return (
     <div
-      className="fixed bottom-0 inset-x-0 z-50"
+      className="site-bottom-announcement"
       style={cardStyle(popup)}
-      role="banner"
+      role="region"
+      aria-label={popup.title}
     >
       <div className="mx-auto flex min-h-10 max-w-screen-2xl items-center gap-3 px-4 py-2">
         <div className="min-w-0 flex-1">
@@ -297,6 +298,7 @@ function BottombarPopup({
 export default function SitePopups() {
   const locale = useLocaleShort();
   const pathname = usePathname();
+  const bottomStack = React.useRef<HTMLDivElement>(null);
   const cleanPath = React.useMemo(() => normPath(stripLocalePrefix(pathname || '/')), [pathname]);
 
   const canRenderOnPage = React.useMemo(() => {
@@ -372,6 +374,21 @@ export default function SitePopups() {
   const bottombars = visiblePopups.filter((p) => p.type === 'bottombar');
   const sidebars = visiblePopups.filter((p) => p.type !== 'topbar' && p.type !== 'bottombar');
 
+  React.useEffect(() => {
+    const node = bottomStack.current;
+    if (!node) return;
+    const update = () => {
+      document.body.style.setProperty('--site-bottom-offset', `${node.offsetHeight}px`);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    update();
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty('--site-bottom-offset');
+    };
+  }, [bottombars.length]);
+
   const closePopup = (id: string) => {
     const popup = visiblePopups.find((p) => p.id === id);
     if (popup) markSeen(popup);
@@ -392,9 +409,13 @@ export default function SitePopups() {
         </div>
       ) : null}
 
-      {bottombars.map((popup) => (
-        <BottombarPopup key={popup.id} popup={popup} onClose={closePopup} />
-      ))}
+      {bottombars.length > 0 && (
+        <div ref={bottomStack} className="site-bottom-stack fixed inset-x-0 bottom-0 z-50">
+          {bottombars.map((popup) => (
+            <BottombarPopup key={popup.id} popup={popup} onClose={closePopup} />
+          ))}
+        </div>
+      )}
 
       {sidebars.map((popup) => (
         <SidebarPopupCard key={popup.id} popup={popup} onClose={closePopup} />

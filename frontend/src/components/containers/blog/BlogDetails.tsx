@@ -92,7 +92,7 @@ function buildGalleryImages(post: any, title: string): LightboxImage[] {
   return gallery.slice(0, 12);
 }
 
-export default function BlogDetails() {
+export default function BlogDetails({ initialPost }: { initialPost?: CustomPageDto }) {
   const locale = useLocaleShort(); // "de" | "en" | "tr" short
   const { ui } = useUiSection('ui_blog', locale as any);
 
@@ -198,11 +198,11 @@ export default function BlogDetails() {
   // ✅ Locale-prefixed URLs
   const blogListHref = useMemo(() => localizePath(locale, '/blog'), [locale]);
 
-  const { data, isLoading, isError } = useGetCustomPageBySlugPublicQuery({ slug, locale } as any, {
-    skip: !isSlugReady,
+  const { currentData, isLoading, isError } = useGetCustomPageBySlugPublicQuery({ slug, locale } as any, {
+    skip: !isSlugReady || !!initialPost,
   });
 
-  const post = data as CustomPageDto | undefined;
+  const post = initialPost ?? currentData;
   const hasPost = !!post && !!post.id && !isError;
   const title = safeStr(post?.title);
 
@@ -373,9 +373,7 @@ export default function BlogDetails() {
                   {t.backToList}
                 </Link>
 
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light text-text-primary leading-tight mb-6">
-                  {title}
-                </h1>
+
               </div>
 
               {/* HERO */}

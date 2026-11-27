@@ -24,15 +24,6 @@ const LegalNoticePageContent: React.FC = () => {
 
   const page = useMemo(() => pickFirstPublished((data as any)?.items), [data]);
 
-  const title = useMemo(() => {
-    const t = String((page as any)?.title ?? '').trim();
-    return (
-      t ||
-      String(ui('ui_legal_notice_fallback_title', 'Legal Notice') || '').trim() ||
-      'Legal Notice'
-    );
-  }, [page, ui]);
-
   const html = useMemo(() => {
     const raw = extractHtmlFromAny(page);
     const safe = raw ? downgradeH1ToH2(raw) : '';
@@ -40,7 +31,7 @@ const LegalNoticePageContent: React.FC = () => {
   }, [page]);
 
   return (
-    <section className="bg-bg-primary relative min-h-[60vh] py-20 lg:py-32">
+    <section className="bg-bg-primary relative min-h-[50vh]">
       {/* Background Decor */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-bg-card-hover rounded-full mix-blend-multiply filter blur-3xl opacity-50" />
@@ -70,13 +61,6 @@ const LegalNoticePageContent: React.FC = () => {
         {!!page && !isLoading && (
           <div className="max-w-4xl mx-auto">
             <style>{CMS_FALLBACK_CSS}</style>
-
-            <div className="mb-12 text-center">
-              <h1 className="text-4xl md:text-5xl font-serif font-light text-text-primary mb-4">
-                {title}
-              </h1>
-              <div className="h-1 w-24 bg-brand-primary mx-auto rounded-full" />
-            </div>
 
             {html ? (
               <article

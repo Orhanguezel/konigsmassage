@@ -263,14 +263,14 @@ export default function CookieConsentBanner() {
   return (
     <>
       <div
-        className={`fixed ${position === 'top' ? 'top-0' : 'bottom-0'} left-0 right-0 z-[10040] p-4`}
+        className={`cookie-consent fixed pointer-events-none ${position === 'top' ? 'top-0' : 'bottom-0'} left-0 right-0 z-[10040] p-2 sm:p-4`}
         role="region"
         aria-label={ui('cc_banner_aria_region', 'Cookie consent')}
       >
-        <div className="mx-auto max-w-5xl rounded-2xl bg-bg-card/95 backdrop-blur-md border border-border-light shadow-medium p-5 sm:p-6 relative">
+        <div className="pointer-events-auto relative mx-auto max-w-5xl rounded-xl border border-border-light bg-bg-card/98 p-3 shadow-medium backdrop-blur-md sm:p-5">
           <button
             type="button"
-            className="absolute right-3 top-3 w-9 h-9 rounded-full border border-border-light text-text-secondary hover:text-text-primary hover:bg-bg-card transition-colors"
+            className="absolute right-2 top-2 w-9 h-9 rounded-full border border-border-light text-text-secondary hover:text-text-primary hover:bg-bg-card transition-colors"
             onClick={showRejectAll ? onRejectAll : () => setOpenSettings(true)}
             aria-label={ariaClose}
             title={ariaClose}
@@ -278,12 +278,12 @@ export default function CookieConsentBanner() {
             <span aria-hidden="true">×</span>
           </button>
 
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <div className="min-w-0 pr-10">
-              <p className="text-base sm:text-lg font-serif font-light text-text-primary leading-snug">
+          <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
+            <div className="min-w-0">
+              <p className="pr-10 text-base font-serif text-text-primary leading-snug">
                 {titleText}
               </p>
-              <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+              <p className="mt-1 pr-8 text-xs leading-snug text-text-secondary sm:text-sm">
                 {descText}{' '}
                 <Link className="text-brand-primary font-bold hover:underline" href={policyHref}>
                   {policyLabel}
@@ -291,10 +291,10 @@ export default function CookieConsentBanner() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-end">
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-1.5 sm:flex sm:items-center xl:mr-9">
               <button
                 type="button"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-border-light text-sm font-bold text-text-primary hover:bg-bg-card transition-colors"
+                className="inline-flex items-center justify-center min-h-10 px-2 py-1.5 rounded-md border border-border-light text-[0.72rem] leading-tight font-semibold sm:text-sm text-text-primary hover:bg-bg-card transition-colors"
                 onClick={() => setOpenSettings(true)}
               >
                 {btnSettings}
@@ -303,7 +303,7 @@ export default function CookieConsentBanner() {
               {showRejectAll ? (
                 <button
                   type="button"
-                  className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-brand-primary/30 text-sm font-bold text-brand-primary hover:bg-brand-primary/5 transition-colors"
+                  className="inline-flex items-center justify-center min-h-10 px-2 py-1.5 rounded-md border border-brand-primary/30 text-[0.72rem] leading-tight font-semibold sm:text-sm text-brand-primary hover:bg-brand-primary/5 transition-colors"
                   onClick={onRejectAll}
                 >
                   {btnReject}
@@ -312,7 +312,7 @@ export default function CookieConsentBanner() {
 
               <button
                 type="button"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-brand-primary text-bg-primary text-sm font-bold hover:bg-brand-hover transition-colors shadow-sm"
+                className="inline-flex items-center justify-center min-h-10 px-2 py-1.5 rounded-md bg-brand-primary text-bg-primary text-[0.72rem] leading-tight font-semibold sm:text-sm hover:bg-brand-hover transition-colors shadow-sm"
                 onClick={onAcceptAll}
               >
                 {btnAccept}

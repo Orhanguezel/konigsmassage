@@ -1,56 +1,41 @@
-/* eslint-disable react/no-unescaped-entities */
-'use client';
-
-import React, { useMemo } from 'react';
+import type { Metadata } from 'next';
 
 import Banner from '@/layout/banner/Breadcrum';
-import { LayoutSeoBridge } from '@/seo';
-
 import ContactPage from '@/components/containers/contact/ContactPage';
+import { buildMetadataFromSeo, fetchSeoObject, fetchUiSectionObject, readUiText } from '@/seo/server';
 
-import { useLocaleShort, useUiSection } from '@/i18n';
-import { isValidUiText } from '@/integrations/shared';
-import { safeStr } from '@/integrations/shared';
+type Props = { params: Promise<{ locale: string }> };
 
-export default function ContactRoutePage() {
-  const locale = useLocaleShort();
-  const { ui } = useUiSection('ui_contact', locale as any);
+const defaults: Record<string, { title: string; description: string }> = {
+  de: { title: 'Kontakt', description: 'Kontaktieren Sie Anastasia König für Fragen und Terminanfragen zur energetischen Massage in Bonn.' },
+  en: { title: 'Contact', description: 'Contact Anastasia König with questions or to request an energetic massage appointment in Bonn.' },
+  tr: { title: 'İletişim', description: 'Bonn’da enerjetik masajla ilgili sorularınız ve randevu talepleriniz için Anastasia König ile iletişime geçin.' },
+};
 
-  const fbTitle = useMemo(() => {
-    if (locale === 'tr') return 'İletişim';
-    if (locale === 'de') return 'Kontakt';
-    return 'Contact';
-  }, [locale]);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const fallback = defaults[locale] ?? defaults.de;
+  const [seo, ui] = await Promise.all([fetchSeoObject(locale), fetchUiSectionObject('ui_contact', locale)]);
+  const base = await buildMetadataFromSeo(seo, { locale, pathname: '/contact' });
+  const title = readUiText(ui, 'ui_contact_meta_title') || fallback.title;
+  const description = readUiText(ui, 'ui_contact_meta_description') || fallback.description;
 
-  const bannerTitle = useMemo(() => {
-    const key = 'ui_contact_page_title';
-    const v = safeStr(ui(key, ''));
-    return isValidUiText(v, key) ? v : fbTitle;
-  }, [ui, fbTitle]);
+  return {
+    ...base,
+    title,
+    description,
+    openGraph: { ...base.openGraph, title, description },
+    twitter: { ...base.twitter, title, description },
+  };
+}
 
-  const seoTitle = useMemo(() => {
-    const key = 'ui_contact_meta_title';
-    const v = safeStr(ui(key, ''));
-    if (isValidUiText(v, key)) return v;
-    return `${bannerTitle || fbTitle} | Energetische Massage`;
-  }, [ui, bannerTitle, fbTitle]);
-
-  const seoDescription = useMemo(() => {
-    const key = 'ui_contact_meta_description';
-    const v = safeStr(ui(key, ''));
-    if (isValidUiText(v, key)) return v;
-
-    if (locale === 'tr')
-      return 'Energetische Massage ile iletişime geçin: Bonn’da enerjetik masaj seansları için randevu ve sorular.';
-    if (locale === 'de')
-      return 'Kontaktieren Sie Energetische Massage: Terminanfragen und Fragen zu energetischen Massage-Sitzungen in Bonn.';
-    return 'Contact Energetische Massage: appointment requests and questions for energetic massage sessions in Bonn.';
-  }, [ui, locale]);
-
+export default async function ContactRoutePage({ params }: Props) {
+  const { locale } = await params;
+  const ui = await fetchUiSectionObject('ui_contact', locale);
+  const title = readUiText(ui, 'ui_contact_page_title') || (defaults[locale] ?? defaults.de).title;
   return (
     <>
-      <LayoutSeoBridge title={seoTitle} description={seoDescription} noindex={false} />
-      <Banner title={bannerTitle} />
+      <Banner title={title} />
       <ContactPage />
     </>
   );

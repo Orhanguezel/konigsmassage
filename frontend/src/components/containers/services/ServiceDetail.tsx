@@ -15,11 +15,14 @@ import { safeStr, toCdnSrc} from '@/integrations/shared';
 import { useLocaleShort, useUiSection } from '@/i18n';
 import { localizePath } from '@/integrations/shared';
 
+import { appointmentCopy } from '@/features/appointments/publicCopy';
+import type { ServiceDto } from '@/integrations/shared';
 import ImageLightboxModal from '@/components/common/public/ImageLightboxModal';
 import OtherServicesSidebar from '@/components/containers/services/OtherServicesSidebar';
 
 type ServiceDetailProps = {
   forcedSlug?: string;
+  initialService?: ServiceDto;
   hideBackLink?: boolean;
 };
 
@@ -63,7 +66,7 @@ function parseContentBlocks(text: string): ContentBlock[] {
   return blocks;
 }
 
-export default function ServiceDetail({ forcedSlug, hideBackLink = false }: ServiceDetailProps) {
+export default function ServiceDetail({ forcedSlug, initialService, hideBackLink = false }: ServiceDetailProps) {
   const locale = useLocaleShort();
   const { ui } = useUiSection('ui_services', locale as any);
 
@@ -84,11 +87,12 @@ export default function ServiceDetail({ forcedSlug, hideBackLink = false }: Serv
   const { data: defaultLocaleRow } = useGetSiteSettingByKeyQuery({ key: 'default_locale' } as any);
   const defaultLocale = safeStr((defaultLocaleRow as any)?.value) || 'de';
 
-  const { data: service, isLoading } = useGetServiceBySlugPublicQuery(
+  const { currentData, isLoading } = useGetServiceBySlugPublicQuery(
     { slug, locale, default_locale: defaultLocale } as any,
-    { skip: !slug },
+    { skip: !slug || !!initialService },
   );
 
+  const service = initialService ?? currentData;
   const serviceId = safeStr((service as any)?.id);
 
   const { data: images } = useListServiceImagesPublicQuery(
@@ -155,16 +159,16 @@ export default function ServiceDetail({ forcedSlug, hideBackLink = false }: Serv
   }
 
   const summaryText = safeStr((service as any)?.summary);
+  const copy = appointmentCopy(locale);
   const details = [
-    { label: ui('ui_services_type_label', 'Behandlung'), value: 'Energetische Entspannungsmassage' },
-    { label: ui('ui_services_duration_label', locale === 'de' ? 'Dauer' : locale === 'tr' ? 'Sure' : 'Duration'), value: locale === 'de' ? 'Mind. 120 Min.' : locale === 'tr' ? 'En az 120 dk.' : 'At least 120 min.' },
-    { label: ui('ui_services_location_label', locale === 'de' ? 'Ort' : locale === 'tr' ? 'Konum' : 'Location'), value: locale === 'de' ? 'Hausbesuch' : locale === 'tr' ? 'Ev ziyareti' : 'Home visit' },
-    { label: ui('ui_services_area_label', locale === 'de' ? 'Gebiet' : locale === 'tr' ? 'Bolge' : 'Area'), value: 'Bonn & Umgebung' },
+    { label: ui('ui_services_type_label', locale === 'de' ? 'Behandlung' : locale === 'tr' ? 'Uygulama' : 'Treatment'), value: title },
+    { label: ui('ui_services_duration_label', locale === 'de' ? 'Dauer' : locale === 'tr' ? 'Süre' : 'Duration'), value: copy.duration },
+    { label: ui('ui_services_location_label', locale === 'de' ? 'Ort' : locale === 'tr' ? 'Konum' : 'Location'), value: copy.location },
   ];
 
   return (
     <>
-      <section className="bg-bg-primary py-20">
+      <section className="bg-bg-primary py-8 lg:py-12">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
             {/* SIDEBAR (LEFT) */}
@@ -209,15 +213,11 @@ export default function ServiceDetail({ forcedSlug, hideBackLink = false }: Serv
 
                 <Link
                   href={appointmentHref}
-                  className="inline-flex items-center justify-center px-5 py-2.5 bg-brand-primary text-white text-sm font-normal uppercase tracking-[0.15em] hover:bg-brand-hover transition-colors"
+                  className="inline-flex items-center justify-center px-5 py-2.5 bg-brand-primary text-bg-primary text-sm font-normal uppercase tracking-[0.15em] hover:bg-brand-hover transition-colors"
                 >
-                  {ui('ui_services_cta_request_quote', 'Book appointment')}
+                  {copy.request}
                 </Link>
               </div>
-
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-serif font-light mb-6">
-                {title}
-              </h1>
 
               {/* HERO BLOG STYLE */}
               {heroSrc && (

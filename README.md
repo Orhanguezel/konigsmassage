@@ -129,7 +129,7 @@ bun run dev            # http://localhost:3000
 
 ## Production Deployment
 
-GitHub Actions ile `main` branch'e push yapildiginda otomatik deploy edilir.
+GitHub Actions üretim derlemelerini elle tetiklenen işte doğrular. Canlı yayın, temiz bir commit'ten yerelde derlenmiş hazır çıktılarla yapılır.
 
 | Servis | Port | PM2 Adi |
 |--------|------|---------|
@@ -137,7 +137,16 @@ GitHub Actions ile `main` branch'e push yapildiginda otomatik deploy edilir.
 | Frontend | 3055 | `konigsmassage-frontend` |
 | Admin Panel | 3056 | `konigsmassage-admin-panel` |
 
-**Akis:** Push to `main` → Bun install → Build → rsync to VPS → PM2 reload
+```sh
+# İki Next.js uygulamasını yerelde derle ve canlıya al
+bash scripts/deploy-yerel.sh
+
+# İsteğe bağlı iki aşama: aynı commit'ten derle, doğrula ve canlıya geçir
+BUILD_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
+DEPLOY_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
+```
+
+`APPS=frontend` veya `APPS=admin_panel` ile tek uygulama yayımlanabilir. VPS yalnızca hazır paketleri alır, PM2 süreçlerini yeniden başlatır ve rotaları kontrol eder. Kontrol başarısızsa önceki sürüme döner. Backend derlemesi yerel üst workspace'teki `@vps/shared-backend` paketini gerektirir. Mevcut veritabanına yönelik içerik güncellemeleri `backend/src/db/content/` altında tutulur.
 
 ## API Endpoint Yapisi
 

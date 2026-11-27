@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 
 import { useListSlidersQuery } from '@/integrations/rtk/hooks';
 import type { SliderPublicDto } from '@/integrations/shared';
@@ -101,7 +102,7 @@ const Hero: React.FC<{ locale?: string }> = ({ locale: explicitLocale }) => {
   return (
     <section
       data-header-overlay="true"
-      className="relative h-screen min-h-[700px] flex items-center justify-center overflow-hidden"
+      className="home-hero relative flex min-h-[min(100svh,650px)] items-center justify-center overflow-hidden pt-24 pb-14 sm:min-h-screen sm:py-24"
     >
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
@@ -134,37 +135,37 @@ const Hero: React.FC<{ locale?: string }> = ({ locale: explicitLocale }) => {
       />
 
       {/* Content */}
-      <div className="relative z-[3] text-center px-8 max-w-[800px]">
+      <div className="relative z-[3] text-center px-5 sm:px-8 max-w-[800px]">
         {/* Badge */}
-        <div className="hero-fade-up hero-fade-up-1 inline-flex items-center gap-2.5 px-6 py-2 border border-border-hover mb-10 text-[0.72rem] tracking-[0.25em] uppercase text-brand-primary">
-          <span className="w-1.5 h-1.5 rounded-full bg-brand-primary dot-pulse" />
+        <div className="hero-fade-up hero-fade-up-1 inline-flex items-center gap-2 px-3 py-1.5 border border-gold-300/40 mb-4 sm:mb-10 text-[0.67rem] tracking-[0.17em] uppercase text-gold-300">
+          <span className="w-1.5 h-1.5 rounded-full bg-gold-300 dot-pulse" />
           {badgeText}
         </div>
 
         {/* Title */}
-        <h1 className="hero-fade-up hero-fade-up-2 font-serif text-[clamp(2.8rem,6vw,5.5rem)] font-light leading-[1.1] tracking-[-0.01em] mb-6 text-sand-50">
+        <h1 className="hero-fade-up hero-fade-up-2 font-serif text-[clamp(2.3rem,6vw,5.5rem)] font-light leading-[1.1] tracking-[-0.01em] mb-3 sm:mb-6 text-sand-50">
           {heroTitle}
         </h1>
 
         {/* Subtitle */}
-        <p className="hero-fade-up hero-fade-up-3 text-[1.05rem] text-sand-300 max-w-[520px] mx-auto mb-11 font-light leading-[1.8]">
+        <p className="hero-fade-up hero-fade-up-3 text-[1.05rem] text-sand-100 max-w-[520px] mx-auto mb-5 sm:mb-11 font-light leading-relaxed sm:leading-[1.8]">
           {heroDesc}
         </p>
 
         {/* Buttons */}
         <div className="hero-fade-up hero-fade-up-4 flex gap-4 justify-center flex-wrap">
           <Link href={ctaHref} className="btn-premium">
-            <span>{ctaText}</span>
+            <span>{ctaHref === localizePath(locale, '/appointment') ? appointmentCopy(locale).request : ctaText}</span>
           </Link>
-          <Link href={secondaryHref} className="btn-outline-premium">
+          <Link href={secondaryHref} className="btn-outline-premium hero-secondary">
             {ctaSecondary}
           </Link>
         </div>
       </div>
 
       {/* Scroll Indicator */}
-      <div className="hero-fade-up absolute bottom-12 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2.5 text-text-muted text-[0.65rem] tracking-[0.2em] uppercase z-[3]" style={{ animationDelay: '1.5s' }}>
-        <span>Scroll</span>
+      <div className="hero-fade-up absolute bottom-12 hidden lg:flex left-1/2 -translate-x-1/2 flex-col items-center gap-2.5 text-sand-200 text-[0.65rem] tracking-[0.2em] uppercase z-[3]" style={{ animationDelay: '1.5s' }}>
+        <span>{locale === 'de' ? 'Scrollen' : locale === 'tr' ? 'Kaydır' : 'Scroll'}</span>
         <div
           className="w-px h-[50px]"
           style={{

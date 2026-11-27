@@ -204,7 +204,7 @@ const Login: React.FC = () => {
                 href={forgotPasswordHref}
                 className="text-sm text-brand-primary hover:text-brand-hover hover:underline transition-all"
               >
-                {ui('login_forgot_password', 'Forgot password?')}
+                {ui('login_forgot_password', locale === 'de' ? 'Passwort vergessen?' : locale === 'tr' ? 'Şifrenizi mi unuttunuz?' : 'Forgot password?')}
               </Link>
             </div>
 

@@ -48,19 +48,19 @@ VALUES
 -- =============================================================
 ('00000000-0000-0000-0000-000000000001','11111111-1111-1111-1111-111111111111','tr',
 'Seans nerede gerçekleşiyor?',
-'Seanslar Bonn''da, Anastasia''nın sakin ve kişiye özel hazırlanan alanında gerçekleşir. Evde masaj hizmeti sunmuyoruz. Randevu sonrası detaylar ve konum bilgisi paylaşılır. Seans öncesinde kısa bir görüşme yapılır; ardından masajın akışı, o günkü ihtiyaca göre nazik ve net sınırlar içinde şekillenir.',
+'Anastasia König masaj için evinize gelir. Seanslar yalnızca Bonn ve çevresinde ev ziyareti olarak gerçekleşir. Masaj öncesinde kısa bir görüşme yapılır.',
 'seans-nerede-gerceklesiyor',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000002','11111111-1111-1111-1111-111111111111','en',
 'Where does the session take place?',
-'Sessions take place in Bonn at Anastasia''s calm, private space. We do not offer at home massage. After booking, you receive the details and location. We begin with a short conversation and then the session unfolds gently, within clear boundaries, shaped around what you need that day.',
+'Anastasia König comes to your home for your massage. Sessions are available exclusively as home visits in Bonn and the surrounding area. We start with a short conversation.',
 'where-does-the-session-take-place',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000003','11111111-1111-1111-1111-111111111111','de',
 'Wo findet die Sitzung statt?',
-'Die Sitzungen finden in Bonn in Anastasias ruhigem, privaten Raum statt. Hausbesuche werden nicht angeboten. Nach der Buchung erhalten Sie alle Details sowie die genaue Adresse. Wir beginnen mit einem kurzen Vorgespräch; anschließend gestaltet sich die Behandlung achtsam, klar abgegrenzt und individuell nach Ihrem aktuellen Bedürfnis.',
+'Anastasia König kommt für Ihre Massage zu Ihnen nach Hause. Die Sitzungen finden ausschließlich als Hausbesuch in Bonn und Umgebung statt. Vor Beginn gibt es ein kurzes Vorgespräch.',
 'wo-findet-die-sitzung-statt',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
@@ -90,19 +90,19 @@ VALUES
 -- =============================================================
 ('00000000-0000-0000-0000-000000000007','33333333-3333-3333-3333-333333333333','tr',
 'Seans süresi ne kadar ve neleri kapsıyor?',
-'Genellikle 60 veya 90 dakikalık seanslar öneriyorum. Süreye kısa bir ön görüşme, bedenin ihtiyacına göre ilerleyen masaj ve seans sonunda basit öneriler (su içmek, gün içinde sakinleşme molaları gibi) dahildir. Hedef; derin gevşeme, beden farkındalığı ve içsel dengeye alan açmaktır.',
+'Bir seans 120 dakika sürer. Süreye kısa bir ön görüşme ve rahatlığınıza, sınırlarınıza göre uygulanan enerjetik rahatlama masajı dahildir.',
 'seans-suresi-ne-kadar',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000008','33333333-3333-3333-3333-333333333333','en',
 'How long is a session and what does it include?',
-'I typically recommend 60 or 90 minute sessions. The time includes a short pre chat, bodywork shaped around what you need, and simple aftercare suggestions (for example hydration and gentle grounding). The intention is deep relaxation, body awareness, and inner balance.',
+'A session lasts 120 minutes. It includes a short conversation and an energetic relaxation massage tailored to your comfort and boundaries.',
 'how-long-is-a-session',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000009','33333333-3333-3333-3333-333333333333','de',
 'Wie lange dauert eine Sitzung und was ist enthalten?',
-'Üblich sind 60 oder 90 Minuten. Enthalten sind ein kurzes Vorgespräch, Körperarbeit passend zu Ihrem Bedarf und einfache Hinweise für danach (zum Beispiel trinken, Ruhe, sanftes Ankommen). Im Mittelpunkt stehen tiefe Entspannung, Körperwahrnehmung und innere Balance.',
+'Eine Sitzung dauert 120 Minuten. Dazu gehören ein kurzes Vorgespräch und eine energetische Entspannungsmassage, die sich an Ihrem Wohlbefinden und Ihren Grenzen orientiert.',
 'wie-lange-dauert-eine-sitzung',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
@@ -111,19 +111,19 @@ VALUES
 -- =============================================================
 ('00000000-0000-0000-0000-000000000010','44444444-4444-4444-4444-444444444444','tr',
 'Masaj öncesinde nasıl hazırlanmalıyım?',
-'Rahat kıyafetlerle gelmenizi ve seans öncesinde ağır yemek yememenizi öneririm. Mümkünse birkaç dakika erken gelerek sakinleşebilirsiniz. Ağrı, sakatlık, hassasiyet veya sınırlarla ilgili tüm bilgileri seans öncesinde paylaşmanız önemlidir.',
+'Rahat kıyafetler giyin ve masaj için evinizde sakin bir alan ayırın. İhtiyaçlarınızı ve sınırlarınızı ön görüşmede paylaşın.',
 'masaj-oncesi-nasil-hazirlanmali',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000011','44444444-4444-4444-4444-444444444444','en',
 'How should I prepare before the massage?',
-'Wear comfortable clothing and avoid a heavy meal right before the session. If possible, arrive a few minutes early to settle. Please share any injuries, sensitivities, health conditions, or boundaries before we begin.',
+'Wear comfortable clothing and set aside a quiet space at home for the massage. Share your needs and boundaries during the initial conversation.',
 'how-to-prepare-before-massage',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000012','44444444-4444-4444-4444-444444444444','de',
 'Wie bereite ich mich auf die Massage vor?',
-'Tragen Sie bequeme Kleidung und vermeiden Sie direkt vorher eine schwere Mahlzeit. Wenn möglich, kommen Sie ein paar Minuten früher, um in Ruhe anzukommen. Bitte informieren Sie mich vor Beginn über Beschwerden, Empfindlichkeiten, gesundheitliche Themen und Ihre Grenzen.',
+'Tragen Sie bequeme Kleidung und sorgen Sie zu Hause für einen ruhigen Platz für die Massage. Sprechen Sie im Vorgespräch bitte über Ihre Bedürfnisse und Grenzen.',
 'wie-vorbereiten-vor-der-massage',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
@@ -174,19 +174,19 @@ VALUES
 -- =============================================================
 ('00000000-0000-0000-0000-000000000019','77777777-7777-7777-7777-777777777777','tr',
 'Ödeme ve fiyatlandırma nasıl oluyor?',
-'Fiyat seans süresine (ör. 60/90 dk) ve seçilen hizmete göre belirlenir. Randevu onayı sonrası net fiyatı iletirim. Ödeme yöntemleri (nakit/IBAN vb.) hizmet sayfanızdaki bilgilere göre güncellenebilir.',
+'Randevu talebinizi iletirken fiyatı ve ödeme koşullarını sorabilirsiniz.',
 'odeme-ve-fiyatlandirma',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000020','77777777-7777-7777-7777-777777777777','en',
 'How do pricing and payments work?',
-'Pricing depends on the session duration (for example 60 or 90 minutes) and the selected service. After confirming your appointment, I share the final price. Payment methods (cash or bank transfer, etc.) can be updated based on the information on your service page.',
+'Please ask about the price and payment arrangements when you request an appointment.',
 'pricing-and-payments',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000021','77777777-7777-7777-7777-777777777777','de',
 'Wie funktionieren Preise und Bezahlung?',
-'Der Preis richtet sich nach Dauer (zum Beispiel 60 oder 90 Minuten) und der gewählten Behandlung. Nach der Terminbestätigung teile ich den Endpreis mit. Zahlungsarten (Bar, Überweisung usw.) können gemäß Ihrer Leistungsseite aktualisiert werden.',
+'Bitte fragen Sie bei Ihrer Terminanfrage nach dem Preis und den Zahlungsmodalitäten.',
 'preise-und-bezahlung',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
@@ -195,19 +195,19 @@ VALUES
 -- =============================================================
 ('00000000-0000-0000-0000-000000000022','88888888-8888-8888-8888-888888888888','tr',
 'Randevu iptali veya erteleme nasıl yapılır?',
-'Plan değiştiyse mümkün olan en erken zamanda haber vermeniz yeterli. Mümkünse en az 24 saat önceden bilgi vermenizi rica ederim. Aynı gün değişiklikler müsaitliğe göre planlanır. Düzenli bir akış için iptal veya erteleme politikasının hizmet sayfasında net olması önerilir.',
+'Randevunuzu iptal etmeniz veya ertelemeniz gerekirse lütfen en kısa sürede ve en geç 24 saat önceden haber verin.',
 'randevu-iptali-ve-erteleme',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000023','88888888-8888-8888-8888-888888888888','en',
 'How can I cancel or reschedule my appointment?',
-'If your plans change, please let me know as early as possible. If possible, I kindly ask for at least 24 hours notice. Same day changes depend on availability. For a smooth process, it is recommended to clearly state your cancellation and rescheduling policy on your service page.',
+'If you need to cancel or reschedule, please let us know as soon as possible and at least 24 hours before your appointment.',
 'cancel-or-reschedule-appointment',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 
 ('00000000-0000-0000-0000-000000000024','88888888-8888-8888-8888-888888888888','de',
 'Wie kann ich einen Termin absagen oder verschieben?',
-'Wenn sich Ihre Planung ändert, geben Sie bitte so früh wie möglich Bescheid. Wenn möglich, bitte mindestens 24 Stunden vorher. Änderungen am selben Tag sind abhängig von der Verfügbarkeit. Für einen reibungslosen Ablauf empfiehlt es sich, die Storno und Umbuchungsregeln auf der Leistungsseite klar zu kommunizieren.',
+'Wenn Sie einen Termin absagen oder verschieben müssen, geben Sie bitte möglichst früh und spätestens 24 Stunden vorher Bescheid.',
 'termin-absagen-oder-verschieben',
 '2026-01-01 00:00:00.000','2026-01-01 00:00:00.000'),
 

@@ -62,7 +62,7 @@ export default async function ServicesPage({ params }: PageProps) {
     <>
       <Banner title={title} />
       {slug ? (
-        <ServiceDetail forcedSlug={slug} hideBackLink />
+        <ServiceDetail forcedSlug={slug} initialService={service ?? undefined} hideBackLink />
       ) : (
         <section className="py-20 text-center text-text-secondary">
           Der Service wird gerade vorbereitet.

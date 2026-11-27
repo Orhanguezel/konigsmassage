@@ -7,6 +7,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
@@ -75,6 +76,7 @@ const DEFAULT_STATE: FormState = {
 
 export const AppointmentPageContent: React.FC = () => {
   const locale = useLocaleShort();
+  const details = appointmentCopy(locale);
   const { ui } = useUiSection('ui_appointment', locale as any);
   const searchParams = useSearchParams();
 
@@ -395,43 +397,11 @@ export const AppointmentPageContent: React.FC = () => {
   }
 
   return (
-    <section className="bg-bg-primary py-12 lg:py-20 overflow-x-hidden">
+    <section className="bg-bg-primary py-6 lg:py-10">
       <div className="container mx-auto px-4">
-        {/* Header */}
-        <div
-          className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center mb-12 lg:mb-16"
-          data-aos="fade-up"
-        >
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-brand-primary font-normal uppercase tracking-[0.2em] text-sm mb-4">
-              {t('ui_appointment_subprefix', 'Energetische Massage')}{' '}
-              {t('ui_appointment_sublabel', 'Appointment')}
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-text-primary mb-5 leading-[1.05]">
-              {t('ui_appointment_title', 'Randevu Al')}
-            </h1>
-            <p className="text-text-secondary text-lg leading-relaxed">
-              {t(
-                'ui_appointment_desc',
-                'Size uygun terapisti ve saati seçerek kolayca randevu oluşturabilirsiniz.',
-              )}
-            </p>
-          </div>
-
-          <div className="relative w-full h-72 sm:h-80 lg:h-[420px] overflow-hidden border border-border-light shadow-medium bg-bg-card-hover">
-            <Image
-              src={coverImage as any}
-              alt={coverAlt}
-              fill
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              className="object-cover"
-              loading="lazy"
-            />
-            <div
-              className="absolute inset-0 bg-linear-to-t from-bg-dark/35 via-transparent to-transparent"
-              aria-hidden
-            />
-          </div>
+        <div className="mb-5 flex flex-wrap gap-x-4 gap-y-1 text-text-secondary">
+          <span className="font-medium text-text-primary">{details.location} · {details.duration}</span>
+          <span>{details.confirmation}</span>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -466,7 +436,7 @@ export const AppointmentPageContent: React.FC = () => {
                       >
                         {serviceSlug
                           ? t('ui_appointment_change_service', 'Change')
-                          : t('ui_appointment_view_service_list', 'View service')}
+                          : t('ui_appointment_view_service_list', locale === 'de' ? 'Massage ansehen' : locale === 'tr' ? 'Masajı incele' : 'View service')}
                       </Link>
 
                       {activeServiceSlug ? (
@@ -514,7 +484,7 @@ export const AppointmentPageContent: React.FC = () => {
                         type="date"
                         className="w-full px-4 py-3 bg-bg-card border border-border-light text-text-primary rounded-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 transition-all appearance-none uppercase text-sm font-medium"
                         value={form.appointment_date}
-                        min={new Date().toISOString().split('T')[0]}
+                        min={new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())}
                         onChange={(e) => onPickDate(e.target.value)}
                       />
                     </div>
@@ -566,6 +536,11 @@ export const AppointmentPageContent: React.FC = () => {
                   whError={!!whError}
                   t={t}
                 />
+              </div>
+              <div className="mt-6 hidden overflow-hidden border border-border-light bg-bg-card-hover lg:block">
+                <div className="relative aspect-[16/10]">
+                  <Image src={coverImage} alt={coverAlt} fill sizes="(min-width: 1024px) 40vw, 1px" className="object-cover" />
+                </div>
               </div>
             </div>
 

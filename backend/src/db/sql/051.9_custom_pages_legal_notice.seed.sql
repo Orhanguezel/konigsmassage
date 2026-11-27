@@ -231,7 +231,7 @@ VALUES
         '<h1 class="text-3xl md:text-4xl font-semibold text-slate-900 mb-8">Impressum</h1>',
 
         '<div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">',
-          '<h2 class="text-xl font-semibold text-slate-900 mb-3">Angaben gemäß § 5 TMG</h2>',
+          '<h2 class="text-xl font-semibold text-slate-900 mb-3">Angaben zum Angebot</h2>',
           '<p class="text-slate-700 leading-relaxed">',
             'Energetische Massage Bonn<br>',
             'Anastasia König<br>',
@@ -249,7 +249,7 @@ VALUES
         '</div>',
 
         '<div class="bg-white border border-slate-200 rounded-2xl p-6 mb-6">',
-          '<h2 class="text-xl font-semibold text-slate-900 mb-3">Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h2>',
+          '<h2 class="text-xl font-semibold text-slate-900 mb-3">Verantwortlich für den Inhalt</h2>',
           '<p class="text-slate-700 leading-relaxed">',
             'Anastasia König<br>',
             'Bonn, Deutschland',
@@ -269,8 +269,7 @@ VALUES
           '<div class="bg-white border border-slate-200 rounded-2xl p-6">',
             '<h2 class="text-xl font-semibold text-slate-900 mb-3">Haftung für Inhalte</h2>',
             '<p class="text-slate-700">',
-              'Als Diensteanbieter sind wir gemäß § 7 Abs. 1 TMG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. ',
-              'Nach §§ 8 bis 10 TMG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen.',
+              'Anastasia König ist für die eigenen Inhalte auf dieser Website nach den allgemeinen Gesetzen verantwortlich.',
             '</p>',
           '</div>',
           '<div class="bg-white border border-slate-200 rounded-2xl p-6">',
@@ -294,19 +293,17 @@ VALUES
         '<div class="bg-gradient-to-br from-slate-50 to-blue-50 border border-slate-200 rounded-2xl p-6">',
           '<h2 class="text-xl font-semibold text-slate-900 mb-3">Streitschlichtung</h2>',
           '<p class="text-slate-700">',
-            'Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: ',
-            '<a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">https://ec.europa.eu/consumers/odr/</a>. ',
             'Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
           '</p>',
         '</div>',
       '</section>'
     )
   ),
-  'Impressum der Energetische Massage Bonn — Angaben gemäß § 5 TMG, Kontakt, Haftungshinweise und Urheberrecht.',
+  'Impressum der Energetische Massage Bonn — Angaben zum Angebot, Kontakt, Haftungshinweise und Urheberrecht.',
   'Energetische Massage Bonn Impressum',
   'Impressum | Energetische Massage Bonn',
-  'Impressum der Energetische Massage Bonn: Angaben gemäß § 5 TMG, Kontaktdaten, Haftung für Inhalte und Links, Urheberrecht und Streitschlichtung.',
-  'impressum,energetische massage,bonn,kontakt,tmg,haftung,urheberrecht,streitschlichtung',
+  'Impressum der Energetische Massage Bonn: Angaben zum Angebot, Kontaktdaten, Haftung für Inhalte und Links, Urheberrecht und Streitschlichtung.',
+  'impressum,energetische massage,bonn,kontakt,haftung,urheberrecht,streitschlichtung',
   NOW(3), NOW(3)
 )
 ON DUPLICATE KEY UPDATE

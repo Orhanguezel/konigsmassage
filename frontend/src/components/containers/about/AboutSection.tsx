@@ -22,7 +22,7 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
   const { ui } = useUiSection('ui_about', locale as any);
   const sf = STAT_FALLBACKS[locale || 'de'] || STAT_FALLBACKS.de;
 
-  const { data, isLoading } = useListCustomPagesPublicQuery({
+  const { currentData: data, isLoading } = useListCustomPagesPublicQuery({
     module_key: 'about', locale, limit: 10, sort: 'created_at', orderDir: 'asc',
   });
 
@@ -36,8 +36,9 @@ const AboutSection: React.FC<{ locale?: string }> = ({ locale: explicitLocale })
 
   const firstTitle = useMemo(() => {
     const t = safeStr(first?.title);
-    return t || safeStr(ui('ui_about_fallback_title', 'Energetische Massage')) || 'Energetische Massage';
-  }, [first?.title, ui]);
+    const fallback = locale === 'de' ? 'Über mich' : locale === 'tr' ? 'Hakkımda' : 'About me';
+    return t || safeStr(ui('ui_about_fallback_title', fallback));
+  }, [first?.title, locale, ui]);
 
   const firstSummaryRaw = useMemo(() => {
     const raw = first?.content_html || first?.content || '';

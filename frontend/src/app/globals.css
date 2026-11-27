@@ -179,7 +179,7 @@
     font-size: 0.7rem;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: var(--color-gold-400);
+    color: var(--color-brand-primary);
     margin-bottom: 1.5rem;
   }
   .section-label::before {
@@ -280,4 +280,53 @@
   margin-inline: auto;
   padding-inline: 1rem;
   max-width: 1300px;
+}
+
+
+/* Reserve one bottom edge for the announcement, chat and consent controls. */
+.site-bottom-stack {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body:has(.cookie-consent) .site-bottom-stack,
+body:has(.cookie-consent) .site-chat-widget,
+body:has(.cookie-consent) .site-scroll-progress {
+  display: none !important;
+}
+
+.home-hero .hero-secondary {
+  color: var(--color-sand-50);
+  border-color: var(--color-gold-300);
+}
+
+@media (max-width: 639px) {
+  .home-hero .btn-premium,
+  .home-hero .btn-outline-premium {
+    min-height: 44px;
+    padding: 0.65rem 1rem;
+    text-align: center;
+  }
+
+  .home-hero,
+  .cookie-consent {
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+  }
+
+  .home-hero {
+    padding-bottom: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-fade-up, .dot-pulse, .km-popup-marquee {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
 }

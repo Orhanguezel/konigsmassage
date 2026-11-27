@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useId, useRef } from 'react';
 import {
   useListGutscheinProductsQuery,
   usePurchaseGutscheinMutation,
@@ -9,6 +9,7 @@ import {
 } from '@/integrations/rtk/hooks';
 import type { GutscheinProductDto, CheckGutscheinResp } from '@/integrations/shared';
 import { useLocaleShort } from '@/i18n';
+import * as Dialog from '@radix-ui/react-dialog';
 import { useAuthStore } from '@/features/auth/auth.store';
 
 // ── i18n ──────────────────────────────────────────────────────────────────────
@@ -28,6 +29,7 @@ function tl(locale: string, key: string): string {
       message: 'Persönliche Nachricht (optional)',
       submitBtn: 'Weiter zur Zahlung',
       cancel: 'Abbrechen',
+      close: 'Schließen',
       paypalHint: 'Sie werden zu PayPal weitergeleitet, um die Zahlung abzuschließen.',
       errorRequired: 'Pflichtfeld',
       errorEmail: 'Ungültige E-Mail-Adresse',
@@ -74,6 +76,7 @@ function tl(locale: string, key: string): string {
       message: 'Kişisel mesaj (isteğe bağlı)',
       submitBtn: 'Ödemeye Devam Et',
       cancel: 'İptal',
+      close: 'Kapat',
       paypalHint: 'Ödemeyi tamamlamak için PayPal\'a yönlendirileceksiniz.',
       errorRequired: 'Bu alan zorunludur',
       errorEmail: 'Geçersiz e-posta adresi',
@@ -120,6 +123,7 @@ function tl(locale: string, key: string): string {
       message: 'Personal message (optional)',
       submitBtn: 'Proceed to Payment',
       cancel: 'Cancel',
+      close: 'Close',
       paypalHint: 'You will be redirected to PayPal to complete the payment.',
       errorRequired: 'Required field',
       errorEmail: 'Invalid e-mail address',
@@ -179,13 +183,13 @@ function ProductCard({
 }: {
   product: GutscheinProductDto;
   locale: string;
-  onSelect: () => void;
+  onSelect: React.MouseEventHandler<HTMLButtonElement>;
 }) {
   return (
     <div className="flex flex-col gap-4 border border-border-light bg-bg-card p-6 shadow-sm transition hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
         <h3 className="text-lg font-semibold leading-tight text-text-primary">{product.name}</h3>
-        <span className="shrink-0 rounded-full bg-brand-primary px-3 py-1 text-sm font-bold text-white">
+        <span className="shrink-0 rounded-full bg-brand-primary px-3 py-1 text-sm font-bold text-bg-primary">
           {fmt(product.value, product.currency, locale)}
         </span>
       </div>
@@ -198,7 +202,7 @@ function ProductCard({
       <button
         type="button"
         onClick={onSelect}
-        className="mt-auto rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover active:scale-95"
+        className="mt-auto rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-semibold text-bg-primary transition hover:bg-brand-hover active:scale-95"
       >
         {tl(locale, 'buyBtn')}
       </button>
@@ -206,7 +210,7 @@ function ProductCard({
   );
 }
 
-function CustomAmountCard({ locale, onSelect }: { locale: string; onSelect: () => void }) {
+function CustomAmountCard({ locale, onSelect }: { locale: string; onSelect: React.MouseEventHandler<HTMLButtonElement> }) {
   return (
     <div className="flex flex-col gap-4 border border-dashed border-brand-primary/40 bg-bg-card p-6 shadow-sm transition hover:shadow-md">
       <div className="flex items-start justify-between gap-2">
@@ -222,7 +226,7 @@ function CustomAmountCard({ locale, onSelect }: { locale: string; onSelect: () =
       <button
         type="button"
         onClick={onSelect}
-        className="mt-auto rounded-lg border border-brand-primary bg-transparent px-4 py-2.5 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-white active:scale-95"
+        className="mt-auto rounded-lg border border-brand-primary bg-transparent px-4 py-2.5 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary hover:text-bg-primary active:scale-95"
       >
         {tl(locale, 'buyBtn')}
       </button>
@@ -249,20 +253,26 @@ function Field({
   required?: boolean;
   placeholder?: string;
 }) {
+  const id = useId();
+
   return (
     <div className="space-y-1">
-      <label className="text-sm font-medium text-text-primary">
+      <label htmlFor={id} className="text-sm font-medium text-text-primary">
         {label}
         {required && <span className="ml-0.5 text-red-600">*</span>}
       </label>
       <input
+        id={id}
         type={type}
+        aria-required={required}
+        aria-invalid={!!error}
+        aria-describedby={error ? `${id}-error` : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         className="w-full rounded-lg border border-border-medium bg-bg-card px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p id={`${id}-error`} className="text-xs text-red-500">{error}</p>}
     </div>
   );
 }
@@ -291,11 +301,14 @@ function PurchaseModal({
   selected,
   locale,
   onClose,
+  onReturnFocus,
 }: {
   selected: SelectedProduct;
   locale: string;
   onClose: () => void;
+  onReturnFocus: () => void;
 }) {
+  const messageId = useId();
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitError, setSubmitError] = useState('');
@@ -325,8 +338,9 @@ function PurchaseModal({
       e.recipient_email = tl(locale, 'errorEmail');
     }
     if (isCustom) {
-      const n = parseFloat(form.custom_amount.replace(',', '.'));
-      if (isNaN(n) || n < 5 || n > 5000) e.custom_amount = tl(locale, 'errorAmount');
+      const amount = form.custom_amount.trim().replace(',', '.');
+      const n = Number(amount);
+      if (!/^\d+(?:\.\d{1,2})?$/.test(amount) || n < 5 || n > 5000) e.custom_amount = tl(locale, 'errorAmount');
     }
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -340,7 +354,7 @@ function PurchaseModal({
     try {
       const body = isCustom
         ? {
-            custom_value: parseFloat(form.custom_amount.replace(',', '.')),
+            custom_value: Number(form.custom_amount.replace(',', '.')),
             custom_currency: 'EUR',
             purchaser_name: form.purchaser_name.trim(),
             purchaser_email: form.purchaser_email.trim(),
@@ -365,7 +379,7 @@ function PurchaseModal({
         window.location.href = `/${locale}/gutschein/success?id=${res.gutschein_id}`;
       }
     } catch (err: any) {
-      const code = err?.data?.error ?? err?.data?.error?.code ?? '';
+      const code = typeof err?.data?.error === 'string' ? err.data.error : err?.data?.error?.code ?? '';
       const msg = err?.data?.message ?? '';
       if (code === 'paypal_order_failed' && msg.includes('PAYEE_ACCOUNT_RESTRICTED')) {
         setSubmitError(tl(locale, 'purchasePaypalRestricted'));
@@ -382,24 +396,29 @@ function PurchaseModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
-    >
-      <div className="w-full max-w-lg rounded-2xl bg-bg-card p-6 shadow-medium max-h-[90vh] overflow-y-auto">
-        <div className="mb-5 flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-semibold text-text-primary">{tl(locale, 'formTitle')}</h2>
-            <p className="text-sm text-text-muted">{displayLabel}</p>
+    <Dialog.Root open onOpenChange={(open) => { if (!open && !isLoading) onClose(); }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-[10050] bg-black/60" />
+        <Dialog.Content
+          className="fixed inset-x-4 top-1/2 z-[10051] mx-auto max-h-[calc(100dvh-2rem)] max-w-lg -translate-y-1/2 overflow-y-auto rounded-2xl border border-border-light bg-bg-card p-5 shadow-medium sm:p-6"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            onReturnFocus();
+          }}
+        >
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div>
+              <Dialog.Title className="text-xl font-semibold text-text-primary">{tl(locale, 'formTitle')}</Dialog.Title>
+              <Dialog.Description className="mt-1 text-sm text-text-muted">{displayLabel}</Dialog.Description>
+            </div>
+            <Dialog.Close
+              aria-label={tl(locale, 'close')}
+              disabled={isLoading}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-text-muted hover:text-text-primary"
+            >
+              <span aria-hidden="true">✕</span>
+            </Dialog.Close>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 text-text-muted hover:text-text-primary transition-colors"
-          >
-            ✕
-          </button>
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Custom amount input */}
@@ -451,8 +470,9 @@ function PurchaseModal({
 
           {/* Message */}
           <div className="space-y-1">
-            <label className="text-sm font-medium text-text-primary">{tl(locale, 'message')}</label>
+            <label htmlFor={messageId} className="text-sm font-medium text-text-primary">{tl(locale, 'message')}</label>
             <textarea
+              id={messageId}
               value={form.personal_message}
               onChange={(e) => set('personal_message', e.target.value)}
               rows={3}
@@ -463,30 +483,30 @@ function PurchaseModal({
           <p className="text-xs text-text-muted">{tl(locale, 'paypalHint')}</p>
 
           {submitError && (
-            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+            <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3">
               <p className="text-sm text-red-700">{submitError}</p>
             </div>
           )}
 
           <div className="flex justify-end gap-3 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
+            <Dialog.Close
+              disabled={isLoading}
               className="rounded-lg border border-border-light px-4 py-2 text-sm font-medium text-text-secondary hover:bg-bg-card-hover transition-colors"
             >
               {tl(locale, 'cancel')}
-            </button>
+            </Dialog.Close>
             <button
               type="submit"
               disabled={isLoading}
-              className="rounded-lg bg-brand-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-hover disabled:opacity-60"
+              className="rounded-lg bg-brand-primary px-5 py-2 text-sm font-semibold text-bg-primary transition hover:bg-brand-hover disabled:opacity-60"
             >
               {isLoading ? '...' : tl(locale, 'submitBtn')}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -682,13 +702,13 @@ export default function GutscheinPageContent() {
   const locale = useLocaleShort() || 'de';
   const { data: products, isLoading } = useListGutscheinProductsQuery();
   const [selected, setSelected] = useState<SelectedProduct | null>(null);
+  const purchaseTrigger = useRef<HTMLButtonElement>(null);
 
   return (
     <>
-      <section className="py-16 md:py-24">
+      <section className="py-8 md:py-14">
         <div className="container mx-auto max-w-5xl px-4">
-          <div className="mb-12 text-center">
-            <h1 className="text-3xl font-bold md:text-4xl text-text-primary">{tl(locale, 'title')}</h1>
+          <div className="mb-7 text-center">
             <p className="mt-3 text-text-muted">{tl(locale, 'subtitle')}</p>
           </div>
 
@@ -707,12 +727,18 @@ export default function GutscheinPageContent() {
                   key={p.id}
                   product={p}
                   locale={locale}
-                  onSelect={() => setSelected({ type: 'fixed', product: p })}
+                  onSelect={(event) => {
+                    purchaseTrigger.current = event.currentTarget;
+                    setSelected({ type: 'fixed', product: p });
+                  }}
                 />
               ))}
               <CustomAmountCard
                 locale={locale}
-                onSelect={() => setSelected({ type: 'custom' })}
+                onSelect={(event) => {
+                  purchaseTrigger.current = event.currentTarget;
+                  setSelected({ type: 'custom' });
+                }}
               />
             </div>
           )}
@@ -723,6 +749,7 @@ export default function GutscheinPageContent() {
             selected={selected}
             locale={locale}
             onClose={() => setSelected(null)}
+            onReturnFocus={() => purchaseTrigger.current?.focus()}
           />
         )}
       </section>

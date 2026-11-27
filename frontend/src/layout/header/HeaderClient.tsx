@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+import React, { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -11,9 +11,10 @@ import { useListMenuItemsQuery, useGetSiteSettingByKeyQuery } from '@/integratio
 import type { PublicMenuItemDto } from '@/integrations/shared';
 
 import { localizePath } from '@/integrations/shared';
-import { useLocaleShort, useUiSection } from '@/i18n';
+import { useLocaleShort } from '@/i18n';
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useTheme } from '@/components/system/ThemeProvider';
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 import { IconUser } from '@/components/ui/icons';
 
 type SimpleBrand = {
@@ -36,7 +37,7 @@ const isExternalHref = (href: string) =>
 const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
   const { isAuthenticated } = useAuthStore();
@@ -45,7 +46,6 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
   useEffect(() => { setMounted(true); }, []);
 
   const locale = useLocaleShort(localeProp);
-  const { ui } = useUiSection('ui_header', locale);
 
   const { data: contactInfoSetting } = useGetSiteSettingByKeyQuery({ key: 'contact_info', locale });
   const { data: socialsSetting } = useGetSiteSettingByKeyQuery({ key: 'socials', locale });
@@ -71,7 +71,7 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
     socials: { ...(brandFromSettings.socials ?? {}), ...(brand?.socials ?? {}) },
   }), [brandFromSettings, brand]);
 
-  const { data: menuData, isLoading: isMenuLoading } = useListMenuItemsQuery({
+  const { data: menuData } = useListMenuItemsQuery({
     location: 'header', is_active: true, locale, nested: true,
   });
 
@@ -98,27 +98,41 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
     return () => { if (raf) cancelAnimationFrame(raf); window.removeEventListener('scroll', onScroll); };
   }, [pathname]);
 
-  // Close mobile menu on route change
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
-
   const homeHref = localizePath(locale, '/');
   const appointmentHref = localizePath(locale, '/appointment');
+  const overHero = pathname === homeHref && !scrolled;
+  const requestLabel = appointmentCopy(locale).request;
+  const menuLabel = locale === 'de' ? 'Menü öffnen' : locale === 'tr' ? 'Menüyü aç' : 'Open menu';
+  const themeLabel = theme === 'dark'
+    ? locale === 'de' ? 'Helles Design' : locale === 'tr' ? 'Açık tema' : 'Light mode'
+    : locale === 'de' ? 'Dunkles Design' : locale === 'tr' ? 'Koyu tema' : 'Dark mode';
 
-  const linkClass = `relative text-[0.82rem] font-normal tracking-[0.12em] uppercase text-text-secondary hover:text-brand-primary transition-colors
+  const primaryLinks = headerMenuItems.filter((item) => {
+    const href = item.url || (item as { href?: string }).href || '';
+    return isExternalHref(href) || localizePath(locale, href) !== appointmentHref;
+  });
+
+  const linkClass = `relative text-[0.82rem] font-normal tracking-[0.12em] uppercase ${overHero ? 'text-sand-50 hover:text-gold-300' : 'text-text-secondary hover:text-brand-primary'} transition-colors
     after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-px after:bg-brand-primary after:transition-all after:duration-400 hover:after:w-full`;
 
   return (
     <Fragment>
-      <HeaderOffcanvas open={open} onClose={() => setOpen(false)} brand={resolvedBrand} locale={locale} />
+      {open && (
+        <HeaderOffcanvas
+          open={open}
+          onClose={() => setOpen(false)}
+          onReturnFocus={() => menuButton.current?.focus()}
+          brand={resolvedBrand}
+          locale={locale}
+        />
+      )}
 
       <header>
         <nav
           id="header-sticky"
           className={`fixed top-0 left-0 right-0 z-[1000] flex items-center justify-between transition-all duration-500
-            ${scrolled
-              ? 'py-3 bg-bg-primary/92 backdrop-blur-[20px] backdrop-saturate-[1.4] border-b border-border-light'
-              : 'py-5 bg-transparent'
-            }`}
+            ${scrolled ? 'py-3' : 'py-4'}
+            ${overHero ? 'bg-deep/75' : 'bg-bg-primary/95'} backdrop-blur-md border-b border-border-light`}
           style={{ paddingLeft: '4%', paddingRight: '4%' }}
         >
           {/* Brand */}
@@ -129,14 +143,14 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
               wrapperClassName="w-10! h-10! max-w-10!"
               className="w-10! h-10! max-w-10! rounded-full object-cover border border-brand-primary/60 transition-transform duration-300 hover:scale-[1.08]"
             />
-            <span className="font-serif text-[0.7rem] sm:text-[1.1rem] lg:text-[1.35rem] font-normal tracking-[0.1em] sm:tracking-[0.15em] text-brand-primary uppercase">
+            <span className={`font-serif text-[0.7rem] sm:text-[1.1rem] lg:text-[1.35rem] font-normal tracking-[0.1em] sm:tracking-[0.15em] uppercase ${overHero ? 'text-gold-300' : 'text-brand-primary'}`}>
               {resolvedBrand.name}
             </span>
           </Link>
 
           {/* Desktop Nav Links */}
           <ul className="hidden lg:flex gap-10 list-none m-0 p-0 items-center">
-            {headerMenuItems.map((item) => {
+            {primaryLinks.map((item) => {
               const rawUrl = (item.url || (item as any).href || '#') as string;
               const label = (item.title || rawUrl) as string;
               const external = isExternalHref(rawUrl);
@@ -163,9 +177,9 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
             <li>
               <Link
                 href={appointmentHref}
-                className="py-2.5 px-7 bg-transparent border border-brand-primary text-brand-primary text-[0.75rem] tracking-[0.15em] uppercase transition-all duration-400 hover:bg-brand-primary hover:text-bg-primary no-underline"
+                className={`py-2.5 px-5 border text-[0.75rem] tracking-[0.12em] uppercase transition-colors no-underline ${overHero ? 'border-gold-300 text-gold-300 hover:bg-gold-300 hover:text-deep' : 'border-brand-primary text-brand-primary hover:bg-brand-primary hover:text-bg-primary'}`}
               >
-                {ui('ui_header_cta', 'Termin Buchen')}
+                {requestLabel}
               </Link>
             </li>
 
@@ -175,8 +189,8 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
                 <button
                   type="button"
                   onClick={toggleTheme}
-                  className="w-9 h-9 flex items-center justify-center rounded-full border border-border-light text-text-muted hover:text-brand-primary hover:border-brand-primary transition-all"
-                  aria-label="Toggle theme"
+                  className={`w-9 h-9 flex items-center justify-center rounded-full border border-border-medium transition-colors ${overHero ? 'text-sand-50 hover:text-gold-300' : 'text-text-secondary hover:text-brand-primary'}`}
+                  aria-label={themeLabel}
                 >
                   {theme === 'dark' ? (
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -206,74 +220,21 @@ const HeaderClient: React.FC<Props> = ({ brand, locale: localeProp }) => {
               </Link>
             )}
 
-            {/* Desktop hamburger (offcanvas) */}
             <button
+              ref={menuButton}
               type="button"
-              className="hidden lg:flex flex-col gap-[5px] bg-transparent border-none cursor-pointer p-1"
-              aria-label={ui('ui_header_open_menu', 'Open Menu')}
+              className={`flex h-11 w-11 flex-col items-center justify-center gap-[5px] bg-transparent ${overHero ? 'text-gold-300' : 'text-brand-primary'}`}
+              aria-label={menuLabel}
+              aria-haspopup="dialog"
+              aria-expanded={open}
               onClick={() => setOpen(true)}
             >
-              <span className="w-[26px] h-[1.5px] bg-brand-primary transition-all" />
-              <span className="w-[18px] ml-auto h-[1.5px] bg-brand-primary transition-all" />
-              <span className="w-[26px] h-[1.5px] bg-brand-primary transition-all" />
-            </button>
-
-            {/* Mobile hamburger */}
-            <button
-              type="button"
-              className={`lg:hidden flex flex-col gap-[5px] bg-transparent border-none cursor-pointer p-1 transition-all ${mobileOpen ? 'rotate-90' : ''}`}
-              aria-label={ui('ui_header_open_sidebar', 'Open Sidebar')}
-              aria-expanded={mobileOpen}
-              onClick={() => setMobileOpen(!mobileOpen)}
-            >
-              <span className={`w-[26px] h-[1.5px] bg-brand-primary transition-all ${mobileOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} />
-              <span className={`w-[26px] h-[1.5px] bg-brand-primary transition-all ${mobileOpen ? 'opacity-0' : ''}`} />
-              <span className={`w-[26px] h-[1.5px] bg-brand-primary transition-all ${mobileOpen ? '-rotate-45 -translate-y-[6.5px]' : ''}`} />
+              <span className="h-px w-6 bg-current" />
+              <span className="h-px w-6 bg-current" />
+              <span className="h-px w-6 bg-current" />
             </button>
           </div>
         </nav>
-
-        {/* Mobile Menu Dropdown */}
-        <div
-          className={`fixed top-0 left-0 right-0 z-[999] bg-bg-primary/97 backdrop-blur-[20px] border-b border-border-light transition-all duration-300 lg:hidden
-            ${mobileOpen ? 'translate-y-[72px] opacity-100 visible' : '-translate-y-full opacity-0 invisible'}`}
-        >
-          <div className="flex flex-col gap-3 p-6">
-            {headerMenuItems.map((item) => {
-              const rawUrl = (item.url || (item as any).href || '#') as string;
-              const label = (item.title || rawUrl) as string;
-              const external = isExternalHref(rawUrl);
-              const href = external ? rawUrl : localizePath(locale, rawUrl);
-
-              return external ? (
-                <a key={String(item.id ?? rawUrl)} href={href}
-                   className="text-text-secondary hover:text-brand-primary text-sm uppercase tracking-[0.12em] py-2 transition-colors"
-                   onClick={() => setMobileOpen(false)}>
-                  {label}
-                </a>
-              ) : (
-                <Link key={String(item.id ?? rawUrl)} href={href}
-                      className="text-text-secondary hover:text-brand-primary text-sm uppercase tracking-[0.12em] py-2 transition-colors"
-                      onClick={() => setMobileOpen(false)}>
-                  {label}
-                </Link>
-              );
-            })}
-            <Link
-              href={appointmentHref}
-              className="mt-2 py-3 text-center bg-brand-primary text-bg-primary text-sm uppercase tracking-[0.15em] font-medium transition-colors hover:bg-brand-hover"
-              onClick={() => setMobileOpen(false)}
-            >
-              {ui('ui_header_cta', 'Termin Buchen')}
-            </Link>
-            {mounted && (
-              <button type="button" onClick={toggleTheme}
-                className="mt-1 py-2 text-text-muted text-sm flex items-center justify-center gap-2">
-                {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
-              </button>
-            )}
-          </div>
-        </div>
       </header>
     </Fragment>
   );

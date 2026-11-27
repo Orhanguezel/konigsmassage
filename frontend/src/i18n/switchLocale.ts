@@ -43,9 +43,12 @@ export async function switchLocale(
   const actives = Array.isArray(activeLocales) ? activeLocales : [];
   const defaultLocale = normLocaleTag(actives[0]) || 'de';
 
-  const finalTarget = localizePath(nextLoc, `${pathname}${query}${hash}`, actives, {
-    defaultLocale,
-  });
+  const translatedLink = [...document.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')]
+    .find((link) => link.hreflang === nextLoc);
+  const translatedUrl = translatedLink ? new URL(translatedLink.href) : null;
+  const finalTarget = translatedUrl?.origin === window.location.origin
+    ? `${translatedUrl.pathname}${query}${hash}`
+    : localizePath(nextLoc, `${pathname}${query}${hash}`, actives, { defaultLocale });
 
   if (finalTarget === asPath) return;
 
@@ -61,13 +64,6 @@ export async function switchLocale(
   }
 
   // App Router navigation (soft)
-  await router.push(finalTarget, { scroll: false });
+  router.push(finalTarget, { scroll: false });
 
-  // ✅ Ensure locale-dependent client data refetches
-  // (RTK queries / UI strings / etc.), especially when only search/hash changes.
-  try {
-    router.refresh?.();
-  } catch {
-    // ignore
-  }
 }

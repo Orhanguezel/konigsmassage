@@ -159,6 +159,7 @@ type BuildMetadataArgs = {
   locale: string;
   pathname?: string; // locale-prefixsiz path: "/" veya "/blog"
   activeLocales?: string[];
+  localizedPaths?: Record<string, string>;
 };
 
 export async function buildMetadataFromSeo(
@@ -220,12 +221,14 @@ export async function buildMetadataFromSeo(
   // ✅ hreflang SSR tek kaynak
   const languages: Record<string, string> = {};
   for (const l of active) {
-    languages[l] = absUrlJoin(baseUrl, localizedPath(l, pathname, defaultLocale));
+    const path = args.localizedPaths ? args.localizedPaths[l] : pathname;
+    if (path) languages[l] = absUrlJoin(baseUrl, localizedPath(l, path, defaultLocale));
   }
-  languages['x-default'] = absUrlJoin(baseUrl, localizedPath(defaultLocale, pathname, defaultLocale));
+  if (languages[defaultLocale]) languages['x-default'] = languages[defaultLocale];
 
   const ogLocale = toOgLocale(locale);
   const ogAltLocales = active
+    .filter((l) => languages[l])
     .filter((l) => normLocaleShort(l, FALLBACK_LOCALE) !== normLocaleShort(locale, FALLBACK_LOCALE))
     .map((l) => toOgLocale(l));
 

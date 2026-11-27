@@ -7,14 +7,25 @@
 
 import React from 'react';
 import type { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Banner from '@/layout/banner/Breadcrum';
 import ServiceDetail from '@/components/containers/services/ServiceDetail';
-import { safeStr, titleFromSlug, excerpt, normPath, absUrlJoin } from '@/integrations/shared';
-import { buildMetadataFromSeo, fetchSeoObject, fetchServicePublicBySlug } from '@/seo/server';
+import { safeStr, titleFromSlug, localizePath, excerpt, normPath, absUrlJoin } from '@/integrations/shared';
+import { buildMetadataFromSeo, fetchSeoObject, fetchServicePublicBySlug, fetchLocalizedContentPaths, findTranslatedContentPath } from '@/seo/server';
 
 type PageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
+
+async function resolveContent(slug: string, locale: string) {
+  const service = await fetchServicePublicBySlug(slug, locale);
+  if (!service?.is_active) {
+    const path = await findTranslatedContentPath('services', slug, locale);
+    if (path && path !== `/services/${slug}`) permanentRedirect(localizePath(locale, path));
+    notFound();
+  }
+  return service;
+}
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const p = (await params) as { locale: string; slug: string };
@@ -25,10 +36,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const [seo, service] = await Promise.all([
     fetchSeoObject(locale),
-    slug ? fetchServicePublicBySlug({ slug, locale }) : Promise.resolve(null),
+    resolveContent(slug, locale),
   ]);
 
-  const base = await buildMetadataFromSeo(seo, { locale, pathname });
+  const localizedPaths = await fetchLocalizedContentPaths('services', service.id, locale, pathname);
+  const base = await buildMetadataFromSeo(seo, { locale, pathname, localizedPaths });
 
   const pageTitle =
     safeStr(service?.meta_title) || safeStr(service?.name) || titleFromSlug(slug, 'Service Detail');
@@ -65,13 +77,13 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const p = (await params) as { locale: string; slug: string };
   const locale = safeStr(p?.locale) || 'de';
   const slug = safeStr(p?.slug);
-  const service = slug ? await fetchServicePublicBySlug({ slug, locale }) : null;
+  const service = await resolveContent(slug, locale);
   const title = safeStr(service?.name) || titleFromSlug(slug, 'Service Detail');
 
   return (
     <>
       <Banner title={title} />
-      <ServiceDetail forcedSlug={slug} />
+      <ServiceDetail forcedSlug={slug} initialService={service} />
     </>
   );
 }

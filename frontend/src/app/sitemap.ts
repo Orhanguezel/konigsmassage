@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
+import { connection } from 'next/server';
 
 import { fetchActiveLocales, fetchSetting, getDefaultLocale } from '@/i18n/server';
 import { getServerApiBase } from '@/i18n/apiBase.server';
@@ -41,40 +42,47 @@ function apiUrl(path: string): string {
   return `${base}${p}`;
 }
 
-async function fetchApiJson<T>(path: string): Promise<T | null> {
-  if (!API) return null;
-  try {
-    const res = await fetch(apiUrl(path), { next: { revalidate } });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
-}
-
 async function fetchSlugsByLocale(
   endpoint: string,
   locale: string,
   defaultLocale: string,
   extraParams?: Record<string, string>,
 ): Promise<SlugEntry[]> {
+  if (!API) throw new Error('Public content API is not configured');
+
+  const limit = 100;
   const qs = new URLSearchParams({
     locale,
     default_locale: defaultLocale,
-    limit: '500',
-    sort: 'updated_at',
-    orderDir: 'desc',
+    limit: String(limit),
+    sort: 'created_at',
+    orderDir: 'asc',
     ...extraParams,
   });
+  const entries = new Map<string, SlugEntry>();
+  const pageStarts = new Set<string>();
 
-  const raw = await fetchApiJson<unknown>(`/${endpoint}?${qs.toString()}`);
-  return normalizeArrayResponse<Record<string, any>>(raw)
-    .map((x) => ({
-      id: safeStr(x?.id),
-      slug: safeStr(x?.slug),
-      updated_at: typeof x?.updated_at === 'string' ? x.updated_at : undefined,
-    }))
-    .filter((x) => x.id && x.slug);
+  for (let offset = 0; ; offset += limit) {
+    qs.set('offset', String(offset));
+    const response = await fetch(apiUrl(`/${endpoint}?${qs}`), { next: { revalidate } });
+    if (!response.ok) throw new Error(`Sitemap: ${endpoint} (${locale}) returned ${response.status}`);
+
+    const rows = normalizeArrayResponse<Record<string, unknown>>(await response.json());
+    const firstId = safeStr(rows[0]?.id);
+    for (const row of rows) {
+      const id = safeStr(row.id);
+      const slug = safeStr(row.slug);
+      const resolvedLocale = safeStr(row.locale_resolved || row.locale);
+      if (id && slug && (!resolvedLocale || resolvedLocale === locale)) {
+        entries.set(id, { id, slug, updated_at: safeStr(row.updated_at) });
+      }
+    }
+    if (rows.length < limit) break;
+    if (!firstId || pageStarts.has(firstId)) throw new Error(`Sitemap: ${endpoint} pagination did not advance`);
+    pageStarts.add(firstId);
+  }
+
+  return [...entries.values()];
 }
 
 // ── URL Builders ──
@@ -102,6 +110,7 @@ const STATIC_PATHS = [
   '/services',
   '/blog',
   '/contact',
+  '/gutschein',
   '/appointment',
   '/faqs',
   '/terms',
@@ -113,6 +122,7 @@ const STATIC_PATHS = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  await connection();
   const baseUrl = await getBaseUrl();
   const activeLocales = uniq((await fetchActiveLocales()).map((l) => normLocaleShort(l)));
   const defaultLocale = normLocaleShort(await getDefaultLocale());
@@ -125,7 +135,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     Promise.all(
       activeLocales.map(
         async (l) =>
-          [l, await fetchSlugsByLocale('custom_pages', l, defaultLocale, { module_key: 'blog', is_published: '1' })] as const,
+          [l, await fetchSlugsByLocale('custom-pages', l, defaultLocale, { module_key: 'blog', is_published: '1' })] as const,
       ),
     ),
   ]);
@@ -156,14 +166,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Dynamic pages
   function pushDynamic(slugMap: Record<string, Record<string, SlugEntry>>, prefix: string) {
     for (const perLocale of Object.values(slugMap)) {
-      for (const loc of activeLocales) {
-        const found = perLocale[loc] || perLocale[defaultLocale];
-        if (!found?.slug) continue;
-        const path = `${prefix}/${found.slug}`;
+      const languages = Object.fromEntries(
+        Object.entries(perLocale).map(([loc, entry]) => [
+          loc,
+          localizedAbsUrl(baseUrl, loc, `${prefix}/${entry.slug}`, defaultLocale),
+        ]),
+      );
+      if (languages[defaultLocale]) languages['x-default'] = languages[defaultLocale];
+
+      for (const [loc, entry] of Object.entries(perLocale)) {
         entries.push({
-          url: localizedAbsUrl(baseUrl, loc, path, defaultLocale),
-          alternates: buildAlternates(baseUrl, activeLocales, path, defaultLocale),
-          ...(found.updated_at ? { lastModified: found.updated_at } : {}),
+          url: languages[loc]!,
+          alternates: { languages },
+          ...(entry.updated_at ? { lastModified: entry.updated_at } : {}),
         });
       }
     }
