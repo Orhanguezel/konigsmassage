@@ -286,13 +286,12 @@ html { color-scheme: dark; }
 }
 
 
-/* Reserve one bottom edge for the announcement, chat and consent controls. */
+/* Reserve one bottom edge for announcements and consent controls. */
 .site-bottom-stack {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 body:has(.cookie-consent) .site-bottom-stack,
-body:has(.cookie-consent) .site-chat-widget,
 body:has(.cookie-consent) .site-scroll-progress {
   display: none !important;
 }
@@ -308,12 +307,6 @@ body:has(.cookie-consent) .site-scroll-progress {
     min-height: 44px;
     padding: 0.65rem 1rem;
     text-align: center;
-  }
-
-  .site-chat-inline {
-    position: relative !important;
-    inset: auto !important;
-    margin: 0 1rem 1rem auto;
   }
 
   .cookie-consent {

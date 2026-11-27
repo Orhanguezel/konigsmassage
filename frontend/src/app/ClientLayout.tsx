@@ -13,7 +13,6 @@ import PwaRegistration from '../components/system/PwaRegistration';
 import { resetLayoutSeo } from '../seo';
 
 const SitePopups = lazy(() => import('../layout/banner/SitePopups'));
-const SupportBotWidget = lazy(() => import('../components/containers/chat/SupportBotWidget'));
 
 
 export default function ClientLayout({
@@ -28,8 +27,6 @@ export default function ClientLayout({
   
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '');
-  const formRoute = /^\/(appointment|contact|gutschein|checkout|booking-payment)(\/|$)/.test(pathWithoutLocale);
 
   useEffect(() => {
      // Reset SEO store on route change
@@ -80,9 +77,6 @@ export default function ClientLayout({
         {children}
       </main>
 
-      <Suspense fallback={null}>
-        <SupportBotWidget inlineOnMobile={formRoute} />
-      </Suspense>
       <FooterTwo locale={locale} />
       <ScrollProgress />
 

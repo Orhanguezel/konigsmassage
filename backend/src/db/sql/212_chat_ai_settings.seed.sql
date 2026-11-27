@@ -11,7 +11,7 @@ SET time_zone = '+00:00';
 
 INSERT INTO `site_settings` (`id`, `key`, `locale`, `value`, `created_at`, `updated_at`) VALUES
   (UUID(), 'chat_ai_enabled',            '*', 'true',                       NOW(3), NOW(3)),
-  (UUID(), 'chat_widget_enabled',        '*', 'true',                       NOW(3), NOW(3)),
+  (UUID(), 'chat_widget_enabled',        '*', 'false',                       NOW(3), NOW(3)),
   (UUID(), 'chat_ai_default_provider',   '*', 'auto',                       NOW(3), NOW(3)),
   (UUID(), 'chat_ai_provider_order',     '*', 'grok,openai,anthropic',      NOW(3), NOW(3)),
   (UUID(), 'chat_ai_offer_url',          '*', '/{locale}/appointment',       NOW(3), NOW(3)),
