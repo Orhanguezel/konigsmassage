@@ -408,9 +408,9 @@ export const AppointmentPageContent: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Step 1 (smaller) */}
             <div className="lg:col-span-5" data-aos="fade-right">
-              <div className="bg-bg-card p-6 md:p-8 shadow-soft border border-border-light">
+              <div className="bg-bg-card p-4 sm:p-6 md:p-8 shadow-soft border border-border-light">
                 {activeServiceTitle ? (
-                  <div className="bg-bg-card border border-border-light p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                  <div className="flex items-center justify-between gap-3 border border-border-light bg-bg-card p-3 sm:p-4 mb-5">
                     <div>
                       <div className="text-xs font-normal uppercase tracking-[0.2em] text-brand-primary mb-1">
                         {t('ui_appointment_selected_service_label', 'Selected service')}
@@ -429,25 +429,12 @@ export const AppointmentPageContent: React.FC = () => {
                       ) : null}
                     </div>
 
-                    <div className="flex items-center gap-3">
-                      <Link
-                        href={localizePath(locale, '/services')}
-                        className="text-sm font-bold text-brand-primary hover:underline"
-                      >
-                        {serviceSlug
-                          ? t('ui_appointment_change_service', 'Change')
-                          : t('ui_appointment_view_service_list', locale === 'de' ? 'Massage ansehen' : locale === 'tr' ? 'Masajı incele' : 'View service')}
-                      </Link>
-
-                      {activeServiceSlug ? (
-                        <Link
-                          href={localizePath(locale, `/services/${encodeURIComponent(activeServiceSlug)}`)}
-                          className="text-sm font-bold text-text-primary hover:text-brand-primary transition-colors"
-                        >
-                          {t('ui_appointment_view_service', 'View')}
-                        </Link>
-                      ) : null}
-                    </div>
+                    <Link
+                      href={activeServiceSlug ? localizePath(locale, `/services/${encodeURIComponent(activeServiceSlug)}`) : localizePath(locale, '/services')}
+                      className="shrink-0 text-sm font-semibold text-brand-primary hover:underline"
+                    >
+                      {t('ui_appointment_view_service', locale === 'de' ? 'Ansehen' : locale === 'tr' ? 'İncele' : 'View')}
+                    </Link>
                   </div>
                 ) : null}
 
@@ -482,6 +469,7 @@ export const AppointmentPageContent: React.FC = () => {
                       <input
                         id="appointment-date"
                         type="date"
+                        lang={locale}
                         className="w-full px-4 py-3 bg-bg-card border border-border-light text-text-primary rounded-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20 transition-all appearance-none uppercase text-sm font-medium"
                         value={form.appointment_date}
                         min={new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())}

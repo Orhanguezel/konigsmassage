@@ -28,6 +28,8 @@ export default function ClientLayout({
   
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const pathWithoutLocale = pathname.replace(/^\/[a-z]{2}(?=\/|$)/, '');
+  const formRoute = /^\/(appointment|contact|gutschein|checkout|booking-payment)(\/|$)/.test(pathWithoutLocale);
 
   useEffect(() => {
      // Reset SEO store on route change
@@ -78,15 +80,15 @@ export default function ClientLayout({
         {children}
       </main>
 
+      <Suspense fallback={null}>
+        <SupportBotWidget inlineOnMobile={formRoute} />
+      </Suspense>
       <FooterTwo locale={locale} />
       <ScrollProgress />
 
       <CookieConsentBanner />
       <Suspense fallback={null}>
         <SitePopups />
-      </Suspense>
-      <Suspense fallback={null}>
-        <SupportBotWidget />
       </Suspense>
     </Fragment>
   );

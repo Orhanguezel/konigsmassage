@@ -1,6 +1,7 @@
 import './globals.css';
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { headers } from 'next/headers';
 import { fetchSetting } from '@/i18n/server';
 
@@ -66,7 +67,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} data-theme="dark" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}" }} />
+        <Script id="initial-theme" strategy="beforeInteractive">
+          {"try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light'}catch{}"}
+        </Script>
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
       </head>

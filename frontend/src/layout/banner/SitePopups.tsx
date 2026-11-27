@@ -1,5 +1,6 @@
 'use client';
 
+import { appointmentCopy } from '@/features/appointments/publicCopy';
 import * as React from 'react';
 import { X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -304,8 +305,6 @@ export default function SitePopups() {
   const canRenderOnPage = React.useMemo(() => {
     return (
       cleanPath === '/' ||
-      cleanPath === '/appointment' ||
-      cleanPath === '/buchen/termin' ||
       cleanPath === '/services' ||
       cleanPath.startsWith('/services/')
     );
@@ -371,7 +370,11 @@ export default function SitePopups() {
   }, [data, visible]);
 
   const topbars = visiblePopups.filter((p) => p.type === 'topbar');
-  const bottombars = visiblePopups.filter((p) => p.type === 'bottombar');
+  const bottombars = visiblePopups.filter((p) => p.type === 'bottombar').map((popup) => {
+    const path = popup.link_url;
+    if (!path?.startsWith('/') || normPath(stripLocalePrefix(path)) !== '/appointment') return popup;
+    return { ...popup, link_url: `/${locale}/appointment`, button_text: appointmentCopy(locale).request };
+  });
   const sidebars = visiblePopups.filter((p) => p.type !== 'topbar' && p.type !== 'bottombar');
 
   React.useEffect(() => {

@@ -73,7 +73,10 @@
 }
 
 /* ─── LIGHT THEME ─── */
+html { color-scheme: dark; }
+
 [data-theme="light"] {
+  color-scheme: light;
   --color-bg-primary: #FDFCFB;
   --color-bg-secondary: #F5F0E8;
   --color-bg-card: #FFFFFF;
@@ -307,13 +310,42 @@ body:has(.cookie-consent) .site-scroll-progress {
     text-align: center;
   }
 
-  .home-hero,
+  .site-chat-inline {
+    position: relative !important;
+    inset: auto !important;
+    margin: 0 1rem 1rem auto;
+  }
+
   .cookie-consent {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
   }
 
   .home-hero {
     padding-bottom: 2.5rem;
+  }
+}
+
+@media (max-width: 479px) and (max-height: 640px) {
+  body:has(.cookie-consent) .home-hero {
+    min-height: 0;
+    padding: 5.35rem 0 3rem;
+  }
+
+  body:has(.cookie-consent) .home-hero h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  body:has(.cookie-consent) .home-hero p {
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+
+  body:has(.cookie-consent) .home-hero .btn-premium,
+  body:has(.cookie-consent) .home-hero .btn-outline-premium {
+    padding-inline: 0.5rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.09em;
   }
 }
 

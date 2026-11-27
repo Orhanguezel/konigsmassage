@@ -115,7 +115,7 @@ function guestLeadCooldownKey(): string {
   return "support-chat-guest-lead-last-at";
 }
 
-export default function SupportBotWidget() {
+export default function SupportBotWidget({ inlineOnMobile = false }: { inlineOnMobile?: boolean }) {
   const widgetSetting = useGetSiteSettingByKeyQuery({ key: "chat_widget_enabled" });
   const widgetEnabled = widgetSetting.data?.value !== false && widgetSetting.data?.value !== "false";
 
@@ -431,8 +431,8 @@ export default function SupportBotWidget() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="site-chat-widget"
-        aria-label="Support chat"
+        className={inlineOnMobile ? "site-chat-widget site-chat-inline" : "site-chat-widget"}
+        aria-label={locale === "de" ? "Support-Chat" : locale === "tr" ? "Destek sohbeti" : "Support chat"}
         style={{
           position: "fixed",
           left: isMobile ? 12 : 22,

@@ -8,7 +8,7 @@
 
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 import { useLocaleShort } from '@/i18n';
@@ -111,7 +111,7 @@ export default function SocialShare(props: SocialShareProps) {
 
   const baseUrl = useMemo(() => {
     const v = safeStr((basePrimary as any)?.value ?? basePrimary);
-    return stripTrailingSlash(v);
+    return stripTrailingSlash(v || process.env.NEXT_PUBLIC_SITE_URL || '');
   }, [basePrimary]);
 
   // --- socials (company profile links): localized + EN fallback
@@ -138,16 +138,16 @@ export default function SocialShare(props: SocialShareProps) {
     return qs ? `${p}?${qs}` : p;
   }, [pathname, searchParams]);
 
-  // --- share url (prefer baseUrl + asPath, fallback window)
+  const [browserOrigin, setBrowserOrigin] = useState('');
+  useEffect(() => setBrowserOrigin(window.location.origin), []);
+
   const shareUrl = useMemo(() => {
     if (safeStr(props.url)) return safeStr(props.url);
 
     const path = safeStr(asPath);
-    if (baseUrl && path) return `${baseUrl}${path.startsWith('/') ? '' : '/'}${path}`;
-
-    if (typeof window !== 'undefined') return window.location.href;
-    return '';
-  }, [props.url, asPath, baseUrl]);
+    const origin = baseUrl || browserOrigin;
+    return origin && path ? `${origin}${path.startsWith('/') ? '' : '/'}${path}` : '';
+  }, [props.url, asPath, baseUrl, browserOrigin]);
 
   const links = useMemo(
     () => buildShareLinks({ url: shareUrl, title: props.title, text: props.text }),
