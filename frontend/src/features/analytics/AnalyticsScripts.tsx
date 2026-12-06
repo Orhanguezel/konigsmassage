@@ -76,7 +76,7 @@ export default function AnalyticsScripts() {
         window.gtag('js', new Date());
       }
       window.gtag('consent', 'update', { ...advertisingDenied, analytics_storage: 'granted' });
-      if (ga4Id && !document.getElementById('ga-src')) {
+      if (!gtmId && ga4Id && !document.getElementById('ga-src')) {
         window.gtag('config', ga4Id, { send_page_view: false });
         loadScript('ga-src', 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4Id));
       }

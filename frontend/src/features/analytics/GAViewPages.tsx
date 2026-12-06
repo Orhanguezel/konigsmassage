@@ -23,8 +23,8 @@ export default function GAViewPages() {
         language: locale,
       };
 
-      if (ga4Id) window.gtag?.('event', 'page_view', { ...payload, send_to: ga4Id });
-      else if (gtmId) window.dataLayer?.push({ event: 'konigsmassage_page_view', ...payload });
+      if (gtmId) window.dataLayer?.push({ event: 'konigsmassage_page_view', ...payload });
+      else if (ga4Id) window.gtag?.('event', 'page_view', { ...payload, send_to: ga4Id });
       if (facebookPixelId) window.fbq?.('track', 'PageView');
     };
 

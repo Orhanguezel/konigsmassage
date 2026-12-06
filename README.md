@@ -157,7 +157,7 @@ DEPLOY_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
 | GA4 ölçüm kimliği | `G-GN03WDPE4G` |
 | Tag Manager kapsayıcısı | `GTM-PVP9N474` |
 
-Site Ayarları'ndaki `ga4_measurement_id` ve `gtm_container_id` tüm diller için `*` kapsamında tutulur. Tarayıcı, analiz onayından sonra Google etiketini ve GTM kapsayıcısını yükler. GA4 sayfa görüntülemeleri doğrudan Google etiketi üzerinden gönderilir. Aynı ölçüm kimliği için GTM'de ikinci bir GA4 sayfa görüntüleme etiketi etkinleştirmeyin.
+Site Ayarları'ndaki `ga4_measurement_id` ve `gtm_container_id` tüm diller için `*` kapsamında tutulur. Tarayıcı analitik çerez izninden sonra GTM kapsayıcısını yükler. GA4 ilk sayfa görüntülemesini kapsayıcıdaki Google Analytics etiketiyle, site içi sayfa geçişlerini kapsayıcıdaki `page_view` etkinlik etiketiyle ölçer. Yalnızca GA4 kimliği yapılandırıldığında tarayıcı doğrudan Google etiketini yükler.
 
 Measurement Protocol kullanacak sunucu süreçlerinin gizli anahtarı `GA4_MEASUREMENT_PROTOCOL_API_SECRET` ortam değişkeninde tutulur.
 
