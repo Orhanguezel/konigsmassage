@@ -11,7 +11,7 @@ import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
 import { useLocaleShort } from '@/i18n';
 
 function coerceId(v: unknown): string {
-  return String(v ?? '').trim();
+  return typeof v === 'string' ? v.trim() : '';
 }
 
 export function useAnalyticsSettings() {
@@ -31,15 +31,13 @@ export function useAnalyticsSettings() {
   } = useGetSiteSettingByKeyQuery({ key: 'gtm_container_id', locale } as any);
 
   const ga4Id = useMemo(() => {
-    const db = coerceId((ga as any)?.value);
-    const env = coerceId(process.env.NEXT_PUBLIC_GA_ID); // optional fallback
-    return db || env;
+    const id = coerceId(ga?.value) || coerceId(process.env.NEXT_PUBLIC_GA_ID);
+    return /^G-[A-Z0-9]+$/.test(id) ? id : '';
   }, [ga]);
 
   const gtmId = useMemo(() => {
-    const db = coerceId((gtm as any)?.value);
-    const env = coerceId(process.env.NEXT_PUBLIC_GTM_ID); // optional fallback
-    return db || env;
+    const id = coerceId(gtm?.value) || coerceId(process.env.NEXT_PUBLIC_GTM_ID);
+    return /^GTM-[A-Z0-9]+$/.test(id) ? id : '';
   }, [gtm]);
 
   const {
@@ -55,9 +53,8 @@ export function useAnalyticsSettings() {
   } = useGetSiteSettingByKeyQuery({ key: 'google_site_verification', locale } as any);
 
   const facebookPixelId = useMemo(() => {
-    const db = coerceId((fbPixel as any)?.value);
-    const env = coerceId(process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID);
-    return db || env;
+    const id = coerceId(fbPixel?.value) || coerceId(process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID);
+    return /^\d+$/.test(id) ? id : '';
   }, [fbPixel]);
 
   const googleSiteVerification = useMemo(() => {

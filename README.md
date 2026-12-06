@@ -148,6 +148,19 @@ DEPLOY_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
 
 `APPS=frontend` veya `APPS=admin_panel` ile tek uygulama yayımlanabilir. VPS yalnızca hazır paketleri alır, PM2 süreçlerini yeniden başlatır ve rotaları kontrol eder. Kontrol başarısızsa önceki sürüme döner. Backend derlemesi yerel üst workspace'teki `@vps/shared-backend` paketini gerektirir. Mevcut veritabanına yönelik içerik güncellemeleri `backend/src/db/content/` altında tutulur.
 
+## Energetische Massage ölçüm ayarları
+
+| Alan | Değer |
+| --- | --- |
+| GA4 mülkü | `567606416` |
+| Web akışı | `16491192639` |
+| GA4 ölçüm kimliği | `G-GN03WDPE4G` |
+| Tag Manager kapsayıcısı | `GTM-PVP9N474` |
+
+Site Ayarları'ndaki `ga4_measurement_id` ve `gtm_container_id` tüm diller için `*` kapsamında tutulur. Tarayıcı, analiz onayından sonra Google etiketini ve GTM kapsayıcısını yükler. GA4 sayfa görüntülemeleri doğrudan Google etiketi üzerinden gönderilir. Aynı ölçüm kimliği için GTM'de ikinci bir GA4 sayfa görüntüleme etiketi etkinleştirmeyin.
+
+Measurement Protocol kullanacak sunucu süreçlerinin gizli anahtarı `GA4_MEASUREMENT_PROTOCOL_API_SECRET` ortam değişkeninde tutulur.
+
 ## API Endpoint Yapisi
 
 ```

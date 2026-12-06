@@ -437,8 +437,8 @@ ON DUPLICATE KEY UPDATE
 -- =============================================================
 INSERT INTO `site_settings` (`id`, `key`, `locale`, `value`, `created_at`, `updated_at`)
 VALUES
-(UUID(), 'gtm_container_id', '*', '', NOW(3), NOW(3)),
-(UUID(), 'ga4_measurement_id', '*', '', NOW(3), NOW(3)),
+(UUID(), 'gtm_container_id', '*', 'GTM-PVP9N474', NOW(3), NOW(3)),
+(UUID(), 'ga4_measurement_id', '*', 'G-GN03WDPE4G', NOW(3), NOW(3)),
 (UUID(), 'facebook_pixel_id', '*', '', NOW(3), NOW(3)),
 (UUID(), 'google_site_verification', '*', '', NOW(3), NOW(3))
 ON DUPLICATE KEY UPDATE

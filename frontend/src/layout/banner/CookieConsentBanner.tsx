@@ -3,7 +3,7 @@
 // konigsmassage – Cookie Consent Banner (DB-driven + localized) + Analytics Consent bridge
 // - Reads site_settings key: cookie_consent (localized: tr/en/de)
 // - Persists consent to cookie + localStorage (versioned key)
-// - Calls window.__setAnalyticsConsent(boolean) OR queues until analytics-consent-init loads
+// - Notifies the analytics integrations when consent changes
 // =============================================================
 'use client';
 
@@ -18,6 +18,7 @@ import { localizePath } from '@/integrations/shared';
 
 // DB
 import { useGetSiteSettingByKeyQuery } from '@/integrations/rtk/hooks';
+import { analyticsConsentEvent } from '@/features/analytics/consent';
 
 type CookieConsentDb = {
   consent_version?: number;
@@ -83,7 +84,7 @@ function makeKeys(version: number) {
 
 function normalizeConsent(input: any): ConsentState | null {
   if (!input || typeof input !== 'object') return null;
-  const analytics = !!(input as any).analytics;
+  const analytics = (input as { analytics?: unknown }).analytics === true;
   return { necessary: true, analytics };
 }
 
@@ -107,28 +108,9 @@ function loadConsent(keys: { cookieKey: string; lsKey: string }): ConsentState |
   return null;
 }
 
-function queueConsent(next: boolean) {
-  try {
-    (window as any).__pendingAnalyticsConsent = (window as any).__pendingAnalyticsConsent || [];
-    const q = (window as any).__pendingAnalyticsConsent as any[];
-
-    const last = q.length ? q[q.length - 1] : null;
-    if (typeof last === 'boolean' && last === next) return;
-
-    q.push(next);
-  } catch {}
-}
-
 function applyAnalyticsConsent(next: boolean) {
-  try {
-    (window as any).__analyticsConsentGranted = next === true;
-
-    if (typeof (window as any).__setAnalyticsConsent === 'function') {
-      (window as any).__setAnalyticsConsent(next);
-    } else {
-      queueConsent(next);
-    }
-  } catch {}
+  window.__analyticsConsentGranted = next;
+  window.dispatchEvent(new Event(analyticsConsentEvent));
 }
 
 function parseCookieConsentSetting(value: unknown): CookieConsentDb | null {
@@ -163,8 +145,6 @@ export default function CookieConsentBanner() {
   const showRejectAll = consentSetting?.ui?.show_reject_all !== false;
   const position = consentSetting?.ui?.position === 'top' ? 'top' : 'bottom';
 
-  const defaultAnalytics = !!consentSetting?.defaults?.analytics;
-
   const [ready, setReady] = useState(false);
   const [openSettings, setOpenSettings] = useState(false);
   const [consent, setConsent] = useState<ConsentState>({ necessary: true, analytics: false });
@@ -187,14 +167,14 @@ export default function CookieConsentBanner() {
       setHasChoice(true);
       applyAnalyticsConsent(existing.analytics);
     } else {
-      const initial: ConsentState = { necessary: true, analytics: !!defaultAnalytics };
+      const initial: ConsentState = { necessary: true, analytics: false };
       setConsent(initial);
       setHasChoice(false);
-      applyAnalyticsConsent(!!initial.analytics);
+      applyAnalyticsConsent(false);
     }
 
     setReady(true);
-  }, [isConsentLoading, enabled, keys, defaultAnalytics]);
+  }, [isConsentLoading, enabled, keys]);
 
   const policyHref = useMemo(() => localizePath(locale as any, '/cookie-policy'), [locale]);
 
