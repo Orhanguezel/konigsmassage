@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 node "$repo/scripts/derleme-kilidi.mjs"
-host=orhan@72.61.23.36
+host="${DEPLOY_SERVER:-orhan@72.61.23.36}"
 remote=/var/www/vps-guezel/konigsmassage
 read -r -a apps <<<"${APPS:-frontend admin_panel}"
 declare -A selected
@@ -24,7 +24,7 @@ if [[ -n "${STAGE_DIR:-}" ]]; then
 else
   stage="$(mktemp -d /tmp/konig-release.XXXXXXXX)"
 fi
-case "$stage" in /tmp/konig-release.*|/tmp/konig-release) ;; *) echo "Use a /tmp/konig-release staging directory" >&2; exit 1 ;; esac
+case "$stage" in /tmp/konig-release.*|/tmp/konig-release|"$HOME"/tmp/konig-release) ;; *) echo "Use a /tmp/konig-release or ~/tmp/konig-release staging directory" >&2; exit 1 ;; esac
 
 if [[ "${DEPLOY_ONLY:-0}" != 1 ]]; then
   source_dir="$(mktemp -d "$stage/source.XXXXXX")"
