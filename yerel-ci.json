@@ -1,0 +1,12 @@
+{
+  "adimlar": [
+    {
+      "ad": "Site derlemesi",
+      "komut": "cd frontend && bun install --frozen-lockfile && bun run build"
+    },
+    {
+      "ad": "Panel derlemesi",
+      "komut": "cd admin_panel && bun install --frozen-lockfile && bun run build"
+    }
+  ]
+}

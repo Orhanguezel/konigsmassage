@@ -17,7 +17,7 @@ konigsmassage/
 ├── frontend/          # Musteri web sitesi (Next.js App Router)
 ├── backend/           # REST API (Fastify + Drizzle ORM)
 ├── admin_panel/       # Yonetim paneli (Next.js App Router)
-└── .github/workflows/ # CI/CD (GitHub Actions)
+└── yerel-ci.json      # İşçi bilgisayarda çalışan denetimler
 ```
 
 ## Ozellikler
@@ -129,7 +129,7 @@ bun run dev            # http://localhost:3000
 
 ## Production Deployment
 
-GitHub Actions üretim derlemelerini elle tetiklenen işte doğrular. Canlı yayın, temiz bir commit'ten yerelde derlenmiş hazır çıktılarla yapılır.
+Üretim derlemeleri `yerel-ci.json` ile işçi bilgisayarda doğrulanır. Canlı yayın, temiz bir commit'ten yerelde derlenmiş hazır çıktılarla yapılır.
 
 | Servis | Port | PM2 Adi |
 |--------|------|---------|
