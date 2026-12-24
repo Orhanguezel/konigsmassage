@@ -66,6 +66,9 @@ export const seoSchema = z
 
 export type SeoObject = z.infer<typeof seoSchema>;
 
+/** Kayıtta olmayan bölüm şemanın değil sitenin varsayılanını alır (zod 4 `.partial()` varsayılanı doldurur). */
+const storedSeoSchema = seoSchema.extend({ open_graph: seoOpenGraphSchema.optional(), twitter: seoTwitterSchema.optional(), robots: seoRobotsSchema.optional() }).partial();
+
 export const siteMetaDefaultSchema = z
   .object({
     title: nonEmpty,
@@ -220,7 +223,7 @@ export function parseSeoFromSettings(input: unknown): SeoObject {
   const raw = tryParseJson(input);
 
   try {
-    const partial = seoSchema.partial().parse(raw) as Partial<SeoObject>;
+    const partial = storedSeoSchema.parse(raw) as Partial<SeoObject>;
 
     // normalize images (single source)
     const images = normalizeOgImages(partial.open_graph?.images);
