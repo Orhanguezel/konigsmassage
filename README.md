@@ -129,7 +129,7 @@ bun run dev            # http://localhost:3000
 
 ## Production Deployment
 
-Üretim derlemeleri `yerel-ci.json` ile işçi bilgisayarda doğrulanır. Canlı yayın, temiz bir commit'ten yerelde derlenmiş hazır çıktılarla yapılır.
+Üretim derlemeleri `yerel-ci.json` ile işçi bilgisayarda doğrulanır. Canlı yayın, temiz bir commit'ten işçi bilgisayarda derlenmiş hazır çıktılarla yapılır; `DEPLOY_SERVER` sunucunun ssh adıdır.
 
 | Servis | Port | PM2 Adi |
 |--------|------|---------|
@@ -138,12 +138,12 @@ bun run dev            # http://localhost:3000
 | Admin Panel | 3056 | `konigsmassage-admin-panel` |
 
 ```sh
-# İki Next.js uygulamasını yerelde derle ve canlıya al
-bash scripts/deploy-yerel.sh
+# İki Next.js uygulamasını işçi bilgisayarda derle ve canlıya al
+DEPLOY_SERVER=<ssh adı> bash scripts/deploy-yerel.sh
 
 # İsteğe bağlı iki aşama: aynı commit'ten derle, doğrula ve canlıya geçir
-BUILD_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
-DEPLOY_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
+DEPLOY_SERVER=<ssh adı> BUILD_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
+DEPLOY_SERVER=<ssh adı> DEPLOY_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
 ```
 
 `APPS=frontend` veya `APPS=admin_panel` ile tek uygulama yayımlanabilir. VPS yalnızca hazır paketleri alır, PM2 süreçlerini yeniden başlatır ve rotaları kontrol eder. Kontrol başarısızsa önceki sürüme döner. Backend derlemesi yerel üst workspace'teki `@vps/shared-backend` paketini gerektirir. Mevcut veritabanına yönelik içerik güncellemeleri `backend/src/db/content/` altında tutulur.

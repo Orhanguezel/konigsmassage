@@ -39,9 +39,9 @@ tetiklemedigini `.github/workflows` icinde kontrol et — "push = deploy" varsay
    geri donus icin tek onceki surum yeter.
 8. Sunucu agaclarinda commit'lenmemis elle degisiklik var: `git pull` ile yayin yapma.
 9. `~/.ssh/config`'teki `guezelwebdesign` takma adi eski IP'dir, artik bize ait degil;
-   dogrudan `orhan@72.61.23.36` kullan.
+   `DEPLOY_SERVER` ile güncel ssh adını ver.
 
-**Bu projenin durumu (2026-10-01):** **Durum: kismen uyumlu.** CI (`main.yml`, yalniz workflow_dispatch) derleyip rsync'liyor, sunucuda yalniz `pm2 reload` — derleme yok. Eksik: `rsync --delete` dogrudan canli dizine yaziyor (gecis/geri donus/saglik kontrolu yok) → `deploy-yerel.sh` akisina tasinmali. Canli: `/var/www/konigsmassage` -> `vps-guezel/konigsmassage` (symlink) — CANLIDIR, silme. **Bilinen sorun (2026-10-01):** admin paneli `.next/trace`'e gore **Next 16.1.6** ile derlenmis (2026-08-18), ama sunucuda kendi `node_modules/next`'i yok; Next kok `/var/www/vps-guezel/node_modules`'tan **15.5.25** cozuluyor (2026-09-03 GZLTemizlik kok kurulumu). Ana sayfalar 200 donuyor, bazi isteklerde `Invariant: Expected clientReferenceManifest`. Ayni sorun guezelwebdesign/gzlteknoloji panellerini tamamen dusurmustu. Sunucuda tam bir 16.1.6 yok (kamanilan/geoserra'dakiler standalone icin budanmis). Cozum: paneli YERELDE sabit bir Next surumuyle derle, o surumu panelin kendi `node_modules`'una koy, ciktiyi gonder; sunucuda kok `bun install` YAPMA.
+**Bu projenin durumu (2026-12-24):** Yayın `DEPLOY_SERVER=<ssh adı> bash scripts/deploy-yerel.sh` ile yapılır: temiz commit seçili işçi bilgisayarda derlenir, sunucu yalnız hazır sürümü takar, sağlık denetimi geçmezse önceki sürüme döner. Canlı: `/var/www/konigsmassage` -> `vps-guezel/konigsmassage` (symlink), CANLIDIR, silme. Sunucuda kök `bun install` YAPMA.
 
 ## Proje Özeti
 Çok dilli masaj & wellness randevu platformu. 3 bileşen: müşteri web sitesi, yönetim paneli, backend API.

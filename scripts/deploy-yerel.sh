@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Build the committed Next applications locally. The VPS only swaps ready releases.
+# Build the committed Next applications on a worker computer (lola-site-derle). The VPS only swaps ready releases.
 # APPS="frontend admin_panel" BUILD_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
 # APPS="frontend admin_panel" DEPLOY_ONLY=1 STAGE_DIR=/tmp/konig-release bash scripts/deploy-yerel.sh
+export LC_ALL=C
 set -Eeuo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 node "$repo/scripts/derleme-kilidi.mjs"
-host="${DEPLOY_SERVER:-orhan@72.61.23.36}"
+host="${DEPLOY_SERVER:?DEPLOY_SERVER gerekli (ssh adi)}"
 remote=/var/www/vps-guezel/konigsmassage
 read -r -a apps <<<"${APPS:-frontend admin_panel}"
 declare -A selected
@@ -30,26 +31,25 @@ if [[ "${DEPLOY_ONLY:-0}" != 1 ]]; then
   source_dir="$(mktemp -d "$stage/source.XXXXXX")"
   trap 'rm -rf -- "$source_dir"' EXIT
   git -C "$repo" archive "$sha" scripts "${apps[@]}" | tar -x -C "$source_dir"
-  mkdir -p "$stage/scripts"
-  cp "$source_dir/scripts/derleme-kilidi.mjs" "$stage/scripts/"
+  site="$(ssh -o BatchMode=yes "$host" "sed -nE 's/^NEXT_PUBLIC_SITE_URL=\"?(https:[^\" ]+[^\"\/ ]).*/\1/p' '$remote/frontend/.env.production' | tail -n 1")"
+  jobs=()
   for app in "${apps[@]}"; do
     mkdir -p "$stage/$app"
     rm -f "$stage/$app/.release-sha"
-    rsync -a --delete --exclude=/node_modules --exclude=/.next \
-      --exclude=/.env.production "$source_dir/$app/" "$stage/$app/"
-    scp -q -o BatchMode=yes "$host:$remote/$app/.env.production" "$stage/$app/.env.production"
-    (
-      cd "$stage/$app"
-      trap 'rm -f .env.production' EXIT
-      bun install --frozen-lockfile
-      NEXT_TELEMETRY_DISABLED=1 bun run build
-      rm -rf .next/cache .next/diagnostics
-    )
+    rsync -a --delete --exclude=/.next "$source_dir/$app/" "$stage/$app/"
+    # Pages read the API while building; the worker reaches it through the public site address.
+    (cd "$repo" && YALNIZ_DERLE=1 DERLEME_KOPYASI="$stage" lola-site-derle "$host" "$remote" "$sha" "$app/.next" .next-yeni \
+      --genel "8093=$site" -- 'export NEXT_TELEMETRY_DISABLED=1; bun run build && rm -rf .next/diagnostics && node -p "require(\"next/package.json\").version" >.next/next-version') &
+    jobs+=($!)
+  done
+  failed=0; for j in "${jobs[@]}"; do wait "$j" || failed=1; done
+  [[ "$failed" = 0 ]] || { echo "Build failed, server unchanged" >&2; exit 1; }
+  for app in "${apps[@]}"; do
     runtime="$stage/runtime-$app"
     mkdir -p "$runtime"
     cp "$stage/$app/package.json" "$stage/$app/bun.lock" "$runtime/"
     (cd "$runtime" && bun install --production --frozen-lockfile --ignore-scripts)
-    build_version="$(cd "$stage/$app" && node -p 'require("next/package.json").version')"
+    build_version="$(cat "$stage/$app/.next/next-version")"
     runtime_version="$(cd "$runtime" && node -p 'require("next/package.json").version')"
     [[ "$build_version" = "$runtime_version" ]]
     (cd "$runtime" && node -e 'require(require.resolve("sharp", { paths: [require.resolve("next/package.json")] }))')
@@ -67,6 +67,7 @@ if [[ "${BUILD_ONLY:-0}" = 1 ]]; then
   exit 0
 fi
 
+"$repo/../../calisma-plani/yayin-kapisi" "${LOLA_ARAC:?LOLA_ARAC gerekli}"
 free_kib="$(ssh -o BatchMode=yes "$host" 'df -Pk / | awk "NR==2 {print \$4}"')"
 [[ "$free_kib" =~ ^[0-9]+$ && "$free_kib" -ge 3145728 ]] || { echo "VPS needs at least 3 GiB free" >&2; exit 1; }
 release="${sha:0:12}-$(date +%s)-$$"
