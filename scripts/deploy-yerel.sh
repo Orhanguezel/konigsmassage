@@ -67,7 +67,7 @@ if [[ "${BUILD_ONLY:-0}" = 1 ]]; then
   exit 0
 fi
 
-"$repo/../../calisma-plani/yayin-kapisi" "${LOLA_ARAC:?LOLA_ARAC gerekli}"
+"$repo/../../calisma-plani/yayin-kapisi" "${LOLA_ARAC:?LOLA_ARAC gerekli}" "$host"
 free_kib="$(ssh -o BatchMode=yes "$host" 'df -Pk / | awk "NR==2 {print \$4}"')"
 [[ "$free_kib" =~ ^[0-9]+$ && "$free_kib" -ge 3145728 ]] || { echo "VPS needs at least 3 GiB free" >&2; exit 1; }
 release="${sha:0:12}-$(date +%s)-$$"
