@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import mysql from 'mysql2/promise';
+import { mysqlAddress } from '@vps/shared-backend/db/address';
 import bcrypt from 'bcryptjs';
 import { env } from '@/core/env';
 import { cleanSql, splitStatements, logStep } from './utils';
@@ -46,8 +47,7 @@ async function dropAndCreate(root: mysql.Connection) {
 
 async function createRoot(): Promise<mysql.Connection> {
   return mysql.createConnection({
-    host: env.DB.host,
-    port: env.DB.port,
+    ...mysqlAddress(),
     user: env.DB.user,
     password: env.DB.password,
     multipleStatements: true,
@@ -56,8 +56,7 @@ async function createRoot(): Promise<mysql.Connection> {
 
 async function createConnToDb(): Promise<mysql.Connection> {
   return mysql.createConnection({
-    host: env.DB.host,
-    port: env.DB.port,
+    ...mysqlAddress(),
     user: env.DB.user,
     password: env.DB.password,
     database: env.DB.name,

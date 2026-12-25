@@ -1,13 +1,17 @@
 import fp from "fastify-plugin";
 import mysql from "@fastify/mysql";
+import { mysqlAddress } from "@vps/shared-backend/db/address";
 import { env } from "@/core/env";
 
 export default fp(async (app) => {
   await app.register(mysql, {
     promise: true,
-    connectionString:
-      `mysql://${encodeURIComponent(env.DB.user)}:${encodeURIComponent(env.DB.password)}@` +
-      `${env.DB.host}:${env.DB.port}/${env.DB.name}?timezone=Z&charset=utf8mb4_unicode_ci`,
+    ...mysqlAddress(),
+    user: env.DB.user,
+    password: env.DB.password,
+    database: env.DB.name,
+    timezone: "Z",
+    charset: "utf8mb4_unicode_ci",
   });
 
   // ✅ Type guard: runtime kontrol -> TS artık 'defined' algılar
