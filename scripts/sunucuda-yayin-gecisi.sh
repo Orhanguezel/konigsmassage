@@ -12,8 +12,6 @@ exec 9>.next-release.lock
 flock -n 9
 
 upload=".release-upload-$release"
-previous=".release-previous"
-mkdir -p "$previous"
 switched=()
 moving_candidate=''
 check_dir="$(mktemp -d /tmp/konig-health.XXXXXXXX)"
@@ -110,8 +108,6 @@ for app in "$@"; do
 done
 
 trap - ERR
-for app in "${switched[@]}"; do
-  rm -rf -- "$previous/$app"
-  mv "$upload/$app.rollback" "$previous/$app"
-done
+# Only the live release stays; going back means releasing that commit again (K-007).
+for app in "${switched[@]}"; do rm -rf -- "${upload:?}/$app.rollback"; done
 rmdir "$upload"
